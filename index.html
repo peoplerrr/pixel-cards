@@ -6,12 +6,17 @@
   <title>Снежная коллекция</title>
   <style>
     :root {
-      --ink:#18304b; --muted:#66809a; --line:rgba(105,153,193,.22);
-      --panel:rgba(255,255,255,.82); --blue:#3985c8;
+      --ink:#18304b;
+      --muted:#66809a;
+      --line:rgba(105,153,193,.22);
+      --panel:rgba(255,255,255,.82);
+      --blue:#3985c8;
     }
     * { box-sizing:border-box }
     body {
-      margin:0; min-height:100vh; color:var(--ink);
+      margin:0;
+      min-height:100vh;
+      color:var(--ink);
       font-family:system-ui,-apple-system,"Segoe UI",sans-serif;
       background:
         radial-gradient(ellipse at 15% 8%,#fff 0,transparent 36%),
@@ -20,13 +25,18 @@
       overflow-x:hidden;
     }
     .snow { position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:0 }
-    .flake { position:absolute; top:-20px; color:#fff; opacity:.8;
-      text-shadow:0 0 8px #8bc7ec; animation:fall linear infinite }
+    .flake {
+      position:absolute; top:-20px; color:#fff; opacity:.8;
+      text-shadow:0 0 8px #8bc7ec;
+      animation:fall linear infinite;
+    }
     @keyframes fall { to { transform:translateY(110vh) rotate(360deg) } }
     main { position:relative; z-index:1; width:min(780px,100%); margin:auto; padding:18px 14px 40px }
     header,.panel,.nav,.stat {
-      background:var(--panel); border:1px solid var(--line);
-      box-shadow:0 10px 28px rgba(67,119,159,.11); backdrop-filter:blur(12px)
+      background:var(--panel);
+      border:1px solid var(--line);
+      box-shadow:0 10px 28px rgba(67,119,159,.11);
+      backdrop-filter:blur(12px);
     }
     header { border-radius:24px; padding:18px }
     .top { display:flex; justify-content:space-between; align-items:center; gap:12px }
@@ -36,54 +46,92 @@
     .subtitle { font-size:13px; margin-top:4px }
     .coins { white-space:nowrap; border-radius:14px; padding:9px 12px; background:#fff; font-weight:800 }
     .stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px }
-    .stat { border-radius:16px; padding:12px }
+    .stat { border-radius:16px; padding:12px; min-width:0 }
     .stat small { display:block; color:var(--muted); font-size:12px }
-    .stat strong { display:block; margin-top:3px }
-    .nav { display:flex; gap:6px; padding:6px; border-radius:17px; margin:14px 0; overflow:auto }
-    .nav button { flex:1; min-width:76px; border:0; border-radius:12px; padding:10px 8px;
-      color:var(--muted); background:transparent; font-weight:700 }
+    .stat strong { display:block; margin-top:3px; overflow-wrap:anywhere }
+    .nav {
+      display:flex; gap:6px; padding:6px; border-radius:17px;
+      margin:14px 0; overflow:auto;
+    }
+    .nav button {
+      flex:1; min-width:76px; border:0; border-radius:12px;
+      padding:10px 8px; color:var(--muted); background:transparent; font-weight:700;
+    }
     .nav button.active { background:#fff; color:var(--blue); box-shadow:0 3px 12px #9bbbd533 }
     .panel { border-radius:22px; padding:16px; min-height:230px }
     .note { margin:5px 0 14px; font-size:13px; line-height:1.45 }
     button { font:inherit; cursor:pointer }
     button:disabled { opacity:.45; cursor:not-allowed }
-    .action { width:100%; border:0; border-radius:14px; padding:13px;
-      color:#fff; font-weight:800; background:linear-gradient(135deg,#4299dc,#2876bd);
-      box-shadow:0 6px 15px #3985c833 }
-    .secondary { border:1px solid var(--line); border-radius:12px; background:#fff;
-      padding:9px 11px; color:var(--ink); font-weight:700 }
+    .action {
+      width:100%; border:0; border-radius:14px; padding:13px; color:#fff;
+      font-weight:800; background:linear-gradient(135deg,#4299dc,#2876bd);
+      box-shadow:0 6px 15px #3985c833;
+    }
+    .secondary {
+      border:1px solid var(--line); border-radius:12px; background:#fff;
+      padding:9px 11px; color:var(--ink); font-weight:700;
+    }
     .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
-    .card { background:rgba(255,255,255,.92); border:2px solid var(--rank);
+    .card {
+      background:rgba(255,255,255,.92);
+      border:2px solid var(--rank);
       box-shadow:0 0 14px color-mix(in srgb,var(--rank) 32%,transparent);
-      border-radius:17px; padding:10px; text-align:center; min-width:0 }
-    canvas { display:block; width:100%; max-width:150px; aspect-ratio:1; height:auto;
-      margin:0 auto 8px; border-radius:12px; image-rendering:pixelated }
-    .rarity { color:var(--rank); font-weight:900; font-size:14px;
-      text-shadow:0 0 8px color-mix(in srgb,var(--rank) 35%,transparent) }
-    .meta { font-size:12px; margin:3px 0 8px }
+      border-radius:17px; padding:10px; text-align:center; min-width:0;
+    }
+    canvas {
+      display:block; width:100%; max-width:150px; aspect-ratio:1; height:auto;
+      margin:0 auto 8px; border-radius:12px; image-rendering:pixelated;
+    }
+    .rarity { color:var(--rank-ink); font-weight:900; font-size:14px }
+    .meta { font-size:12px; margin:3px 0 8px; overflow-wrap:anywhere }
     .card .secondary { width:100%; margin-top:4px }
-    .row { display:flex; justify-content:space-between; align-items:center; gap:10px;
-      padding:12px 0; border-bottom:1px solid var(--line) }
+    .row {
+      display:flex; justify-content:space-between; align-items:center; gap:10px;
+      padding:12px 0; border-bottom:1px solid var(--line);
+    }
     .row:last-child { border-bottom:0 }
     .row strong,.row small { display:block }
     .row small { color:var(--muted); font-size:12px; margin-top:3px }
-    .row input,.row select,.field {
-      width:100%; border:1px solid var(--line); border-radius:10px; padding:9px;
-      background:#fff; color:var(--ink)
-    }    .market-form { display:grid; gap:9px; margin:12px 0 16px }
+        .row input,.row select,.field {
+      width:100%; min-width:0; border:1px solid var(--line); border-radius:10px;
+      padding:9px; background:#fff; color:var(--ink);
+    }
+    .market-form { display:grid; gap:9px; margin:12px 0 16px }
     .empty { color:var(--muted); text-align:center; padding:28px 8px }
-    .toast { position:fixed; z-index:5; left:50%; bottom:22px; transform:translateX(-50%);
+    .toast {
+      position:fixed; z-index:5; left:50%; bottom:22px; transform:translateX(-50%);
       background:#18304b; color:#fff; padding:11px 16px; border-radius:13px;
-      box-shadow:0 8px 24px #18304b44; opacity:0; pointer-events:none; transition:.2s;
-      max-width:90%; text-align:center }
+      box-shadow:0 8px 24px #18304b44; opacity:0; pointer-events:none;
+      transition:.2s; max-width:90%; text-align:center;
+    }
     .toast.show { opacity:1 }
-    .badge { display:inline-block; border-radius:99px; padding:3px 8px;
-      background:#edf6fc; color:var(--muted); font-size:11px }
-    @media (min-width:600px) { .grid { grid-template-columns:repeat(3,minmax(0,1fr)) } }
+    .badge {
+      display:inline-block; border-radius:99px; padding:3px 8px;
+      background:#edf6fc; color:var(--muted); font-size:11px;
+    }
+    .store-menu {
+      display:flex; flex-direction:column; gap:8px;
+      margin:0 0 18px; padding:10px;
+      border:1px solid var(--line); border-radius:16px;
+      background:rgba(255,255,255,.65);
+    }
+    .store-menu button {
+      width:100%; border:1px solid var(--line); border-radius:12px;
+      padding:11px 13px; text-align:left; color:var(--ink);
+      background:#fff; font-weight:750;
+    }
+    .store-menu button.active {
+      color:#fff; border-color:transparent;
+      background:linear-gradient(135deg,#4299dc,#2876bd);
+    }
+    @media (min-width:600px) {
+      .grid { grid-template-columns:repeat(3,minmax(0,1fr)) }
+    }
   </style>
 </head>
 <body>
   <div class="snow" id="snow"></div>
+
   <main>
     <header>
       <div class="top">
@@ -93,10 +141,18 @@
         </div>
         <div class="coins">🪙 <span id="coins">0</span></div>
       </div>
+
       <div class="stats">
-        <div class="stat"><small>Следующий сбор</small><strong id="timer">Можно собирать!</strong></div>
-        <div class="stat"><small>Игрок</small><strong id="playerName">Игрок</strong></div>
+        <div class="stat">
+          <small>Следующий сбор</small>
+          <strong id="timer">Можно собирать!</strong>
+        </div>
+        <div class="stat">
+          <small>Личный ID</small>
+          <strong id="playerId">—</strong>
+        </div>
       </div>
+      <div class="subtitle">Игрок: <span id="playerName">Игрок</span></div>
     </header>
 
     <nav class="nav">
@@ -104,11 +160,12 @@
       <button data-tab="cards">Карты</button>
       <button data-tab="craft">Крафт</button>
       <button data-tab="shop">Магазин</button>
-      <button data-tab="local">Локальный</button>
-      <button data-tab="global">Глобальный</button>
+      <button data-tab="leaderboard">Топ игроков</button>
     </nav>
+
     <section class="panel" id="view"></section>
   </main>
+
   <div class="toast" id="toast"></div>
 
 <script>
@@ -122,284 +179,725 @@
     mythic:    { name:"Мифическая",  color:"#e5a900", ink:"#a97900", price:360 },
     secret:    { name:"Секретная",   color:"#202330", ink:"#202330", price:1488 }
   };
+
   const order = Object.keys(R);
-  const recipes = [
-    ["common",6,"uncommon"], ["uncommon",5,"rare"], ["rare",4,"epic"],
-    ["epic",4,"legendary"], ["legendary",3,"mythic"], ["mythic",2,"secret"]
-  ];
   const saveKey = "snowCardsSave_v3";
   const marketKey = "snowCardsMarket_v3";
-  const fresh = () => ({ name:"Игрок", coins:100, lastCollect:0, cooldownLevel:0, cards:[] });
+  const leaderboardKey = "snowCardsLeaderboard_v1";
+
+  const makePlayerId = () => "P-" + (
+    crypto.randomUUID
+      ? crypto.randomUUID().replaceAll("-", "").slice(0, 12).toUpperCase()
+      : Math.random().toString(36).slice(2, 14).toUpperCase()
+  );
+
+  const freshState = () => ({
+    playerId: makePlayerId(),
+    name: "Игрок",
+    wins: 0,
+    coins: 100,
+    lastCollect: 0,
+    cooldownLevel: 0,
+    cards: []
+  });
 
   let state;
-  try { state = JSON.parse(localStorage.getItem(saveKey)) || fresh(); }
-  catch { state = fresh(); }
-  if (!Array.isArray(state.cards)) state.cards = [];
-  if (state.name == null) state.name = "Игрок";
+  try {
+    state = JSON.parse(localStorage.getItem(saveKey)) || freshState();
+  } catch {
+    state = freshState();
+  }
 
-  // Локальное демо-хранилище объявлений. Для настоящего общего рынка нужен сервер.
+  // Добавляем новые поля в сохранения от старой версии игры.
+  state.playerId ||= makePlayerId();
+  state.name ||= "Игрок";
+  state.wins ||= 0;
+  state.coins ??= 100;
+  state.lastCollect ??= 0;
+  state.cooldownLevel ??= 0;
+    if (!Array.isArray(state.cards)) state.cards = [];
+
   let listings;
-  try { listings = JSON.parse(localStorage.getItem(marketKey)) || []; }
-  catch { listings = []; }
+  try {
+    listings = JSON.parse(localStorage.getItem(marketKey)) || [];
+  } catch {
+    listings = [];
+  }
+  if (!Array.isArray(listings)) listings = [];
+
+  let leaderboard;
+  try {
+    leaderboard = JSON.parse(localStorage.getItem(leaderboardKey)) || [];
+  } catch {
+    leaderboard = [];
+  }
+  if (!Array.isArray(leaderboard)) leaderboard = [];
 
   const view = document.getElementById("view");
   const toastBox = document.getElementById("toast");
   let tab = "collect";
+  let storePage = "shop";
+
+  function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, char => ({
+      "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+    }[char]));
+  }
+
+  function upsertLeaderboard() {
+    const entry = {
+      playerId: state.playerId,
+      name: state.name,
+      cards: state.cards.length,
+      coins: state.coins,
+      wins: state.wins || 0
+    };
+    const index = leaderboard.findIndex(p => p.playerId === state.playerId);
+    if (index >= 0) leaderboard[index] = entry;
+    else leaderboard.push(entry);
+    localStorage.setItem(leaderboardKey, JSON.stringify(leaderboard));
+  }
 
   function save() {
     localStorage.setItem(saveKey, JSON.stringify(state));
     localStorage.setItem(marketKey, JSON.stringify(listings));
+    upsertLeaderboard();
     header();
   }
+
   function say(text) {
     toastBox.textContent = text;
     toastBox.classList.add("show");
     setTimeout(() => toastBox.classList.remove("show"), 2300);
   }
-  function esc(s) {
-    return String(s).replace(/[&<>"']/g, c => ({
-      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-    }[c]));
+
+  function cooldown() {
+    return Math.max(15, 60 - (state.cooldownLevel || 0) * 5) * 60000;
   }
-  function cooldown() { return Math.max(15,60-(state.cooldownLevel||0)*5)*60000; }
-  function fmt(ms) {
-    const s=Math.ceil(ms/1000), h=Math.floor(s/3600), m=Math.floor(s%3600/60);
-    return h ? `${h} ч ${m} мин` : `${m} мин ${String(s%60).padStart(2,"0")} сек`;
+
+  function formatTime(ms) {
+    const seconds = Math.ceil(ms / 1000);
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    return hours
+      ? `${hours} ч ${minutes} мин`
+      : `${minutes} мин ${String(seconds % 60).padStart(2, "0")} сек`;
   }
+
   function header() {
-    document.getElementById("coins").textContent = state.coins;
-        document.getElementById("playerName").textContent = state.name;
+    document.getElementById("coins").textContent =
+      Number(state.coins).toLocaleString("ru-RU");
+    document.getElementById("playerId").textContent = state.playerId;
+    document.getElementById("playerName").textContent = state.name;
+
     const left = state.lastCollect + cooldown() - Date.now();
-    document.getElementById("timer").textContent = left <= 0 ? "Можно собирать!" : fmt(left);
+    document.getElementById("timer").textContent =
+      left <= 0 ? "Можно собирать!" : formatTime(left);
   }
-  function makeCard(rarity, level=1) {
-    return { id: (crypto.randomUUID ? crypto.randomUUID() : Date.now()+"-"+Math.random()),
-      rarity, level, seed:Math.random() };
+
+  function makeCard(rarity, level = 1) {
+    const id = crypto.randomUUID
+      ? crypto.randomUUID()
+      : Date.now() + "-" + Math.random().toString(36).slice(2);
+
+    return { id, rarity, level, seed:Math.random() };
   }
-  function count(r) { return state.cards.filter(c => c.rarity===r).length; }
+
+  function count(rarity) {
+    return state.cards.filter(card => card.rarity === rarity).length;
+  }
 
   function weighted(entries) {
-    let n=Math.random()*100;
-    for (const [r,p] of entries) { n-=p; if (n<0) return r; }
-    return entries[entries.length-1][0];
-  }
-  function collect() {
-    if (Date.now()-state.lastCollect < cooldown()) return;
-    const r=weighted([["common",68],["uncommon",20],["rare",8],["epic",3],
-      ["legendary",.8],["mythic",.19],["secret",.01]]);
-    state.cards.push(makeCard(r));
-    state.lastCollect=Date.now();
-    state.coins+=10+Math.floor(Math.random()*16);
-    save(); render(); say(`Выпала карта «${R[r].name}»!`);
+    let number = Math.random() * 100;
+    for (const [rarity, chance] of entries) {
+      number -= chance;
+      if (number < 0) return rarity;
+    }
+    return entries[entries.length - 1][0];
   }
 
-  function cardHTML(c, buttons="") {
-    const r=R[c.rarity] || R.common;
-    return `<article class="card" style="--rank:${r.color}">
-      <canvas data-seed="${Number(c.seed)||.3}" data-color="${r.color}"></canvas>
-      <div class="rarity">${r.name}</div>
-      <div class="meta">Уровень ${c.level||1} · ID ${esc(String(c.id).slice(0,8))}</div>
-      ${buttons}
-    </article>`;
+  function collect() {
+    if (Date.now() - state.lastCollect < cooldown()) return;
+
+    const rarity = weighted([
+      ["common",68], ["uncommon",20], ["rare",8], ["epic",3],
+      ["legendary",0.8], ["mythic",0.19], ["secret",0.01]
+    ]);
+
+    state.cards.push(makeCard(rarity));
+    state.lastCollect = Date.now();
+    state.coins += 10 + Math.floor(Math.random() * 16);
+
+    save();
+    render();
+    say(`Выпала карта «${R[rarity].name}»!`);
   }
-  function drawArts() {
-    view.querySelectorAll("canvas[data-seed]").forEach(cv => {
-      const ctx=cv.getContext("2d"), color=cv.dataset.color;
-      let x=Number(cv.dataset.seed)*100000;
-      const rand=()=>{x=(x*9301+49297)%233280;return x/233280};
-      ctx.imageSmoothingEnabled=false;
-      ctx.fillStyle="#eaf5fc"; ctx.fillRect(0,0,160,160);
-      // Уникальный симметричный цветной узор на каждой карте.
-      for(let y=2;y<14;y++) for(let col=0;col<8;col++) if(rand()>.48) {
-        ctx.fillStyle=rand()>.72 ? "#fff" : color;
-        ctx.fillRect(col*10,y*10,10,10);
-        ctx.fillRect((15-col)*10,y*10,10,10);
+
+  function cardHTML(card, buttons = "") {
+    const rank = R[card.rarity] || R.common;
+
+    return `
+      <article class="card" style="--rank:${rank.color};--rank-ink:${rank.ink}">
+        <canvas data-seed="${Number(card.seed) || 0.3}" data-color="${rank.color}"></canvas>
+        <div class="rarity">${rank.name}</div>
+        <div class="meta">
+          Уровень ${card.level || 1} · ID ${escapeHTML(String(card.id).slice(0,8))}
+        </div>
+        ${buttons}
+      </article>
+    `;
+  }
+
+  function drawCards() {
+    view.querySelectorAll("canvas[data-seed]").forEach(canvas => {
+      const ctx = canvas.getContext("2d");
+      const color = canvas.dataset.color;
+            let seed = Number(canvas.dataset.seed) * 100000;
+
+      const random = () => {
+        seed = (seed * 9301 + 49297) % 233280;
+        return seed / 233280;
+      };
+
+      ctx.imageSmoothingEnabled = false;
+      ctx.fillStyle = "#eaf5fc";
+      ctx.fillRect(0, 0, 160, 160);
+
+      for (let y = 2; y < 14; y++) {
+        for (let col = 0; col < 8; col++) {
+          if (random() > 0.48) {
+            ctx.fillStyle = random() > 0.72 ? "#ffffff" : color;
+            ctx.fillRect(col * 10, y * 10, 10, 10);
+            ctx.fillRect((15 - col) * 10, y * 10, 10, 10);
+          }
+        }
       }
-      ctx.fillStyle="#ffffffaa"; ctx.fillRect(18,18,4,4); ctx.fillRect(138,138,4,4);
-      ctx.strokeStyle=color; ctx.lineWidth=5; ctx.strokeRect(3,3,154,154);
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 5;
+      ctx.strokeRect(3, 3, 154, 154);
     });
   }
 
+  const recipes = [
+    ["common",6,"uncommon"],
+    ["uncommon",5,"rare"],
+    ["rare",4,"epic"],
+    ["epic",4,"legendary"],
+    ["legendary",3,"mythic"],
+    ["mythic",2,"secret"]
+  ];
+
   function render() {
-    if(tab==="collect") {
-      const ready=Date.now()-state.lastCollect>=cooldown();
-      view.innerHTML=`<h2>⛄ Сбор карты</h2>
-        <p class="note">Собирай карты по таймеру. Редкие ранги выпадают реже.</p>
-        <button class="action" id="collect" ${ready?"":"disabled"}>${ready?"Собрать карту":"Карта восстанавливается"}</button>`;
-      document.getElementById("collect").onclick=collect;
+    if (tab === "collect") renderCollect();
+    if (tab === "cards") renderCards();
+    if (tab === "craft") renderCraft();
+
+    if (tab === "shop") {
+      if (storePage === "shop") renderShop();
+      if (storePage === "local") renderLocal();
+      if (storePage === "global") renderGlobal();
+
+      view.insertAdjacentHTML("afterbegin", storeMenuHTML());
+      bindStoreMenu();
     }
-    if(tab==="cards") {
-      const sorted=[...state.cards].sort((a,b)=>order.indexOf(b.rarity)-order.indexOf(a.rarity));
-      view.innerHTML=`<h2>🎴 Мои карты <span class="small">(${sorted.length})</span></h2>
-        <p class="note">Цвет рамки и свечения показывает ранг карты. Улучшение стоит 30 × уровень монет.</p>
-        ${sorted.length ? `<div class="grid">${sorted.map(c=>cardHTML(c,
-          `<button class="secondary" data-up="${esc(c.id)}">Улучшить · ${30*(c.level||1)} 🪙</button>`)).join("")}</div>`
-          : `<div class="empty">Карт пока нет — начни со сбора!</div>`}`;
-      drawArts();
-      view.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>{
-        const c=state.cards.find(x=>String(x.id)===b.dataset.up); if(!c)return;
-        const cost=30*(c.level||1); if(state.coins<cost)return say("Не хватает монет");
-        state.coins-=cost; c.level=(c.level||1)+1; save(); render(); say("Карта улучшена!");
-      });
-    }
-    if(tab==="craft") {
-      view.innerHTML=`<h2>🛠 Крафт</h2><p class="note">Объедини карты одного ранга, чтобы получить следующую.</p>
-        ${recipes.map(([from,n,to])=>`<div class="row">
-          <div><strong>${n} × ${R[from].name} → ${R[to].name}</strong><small>У тебя: ${count(from)} / ${n}</small></div>
-          <button class="secondary" data-craft="${from}" ${count(from)<n?"disabled":""}>Создать</button>
-        </div>`).join("")}`;      view.querySelectorAll("[data-craft]").forEach(b=>b.onclick=()=>{
-        const [from,n,to]=recipes.find(x=>x[0]===b.dataset.craft);
-        if(count(from)<n)return;
-        let removed=0;
-        state.cards=state.cards.filter(c=>c.rarity!==from || removed++>=n);
-        state.cards.push(makeCard(to)); save(); render(); say(`Создана карта «${R[to].name}»!`);
-      });
-    }
-    if(tab==="shop") renderShop();
-    if(tab==="local") renderLocal();
-    if(tab==="global") renderGlobal();
-    drawArts(); header();
+
+    if (tab === "leaderboard") renderLeaderboard();
+
+    drawCards();
+    header();
+  }
+
+  function renderCollect() {
+    const ready = Date.now() - state.lastCollect >= cooldown();
+
+    view.innerHTML = `
+      <h2>⛄ Сбор карты</h2>
+      <p class="note">Собирай карты по таймеру. Редкие ранги выпадают реже.</p>
+      <button class="action" id="collectButton" ${ready ? "" : "disabled"}>
+        ${ready ? "Собрать карту" : "Карта восстанавливается"}
+      </button>
+    `;
+
+    document.getElementById("collectButton").onclick = collect;
+  }
+
+  function renderCards() {
+    const cards = [...state.cards].sort(
+      (a, b) => order.indexOf(b.rarity) - order.indexOf(a.rarity)
+    );
+
+    view.innerHTML = `
+      <h2>🎴 Мои карты <span class="small">(${cards.length})</span></h2>
+      <p class="note">Цвет рамки показывает ранг карты. Улучшение стоит 30 × уровень монет.</p>
+      ${cards.length
+        ? `<div class="grid">${cards.map(card => cardHTML(card,
+            `<button class="secondary" data-upgrade="${escapeHTML(card.id)}">
+              Улучшить · ${30 * (card.level || 1)} 🪙
+            </button>`
+          )).join("")}</div>`
+        : `<div class="empty">Карт пока нет — начни со сбора!</div>`
+      }
+    `;
+
+    view.querySelectorAll("[data-upgrade]").forEach(button => {
+      button.onclick = () => {
+        const card = state.cards.find(c => String(c.id) === button.dataset.upgrade);
+        if (!card) return;
+
+        const cost = 30 * (card.level || 1);
+        if (state.coins < cost) return say("Не хватает монет");
+
+        state.coins -= cost;
+        card.level = (card.level || 1) + 1;
+        save();
+        render();
+        say("Карта улучшена!");
+      };
+    });
+  }
+
+  function renderCraft() {
+    view.innerHTML = `
+      <h2>🛠 Крафт</h2>
+      <p class="note">Объедини карты одного ранга, чтобы получить следующую.</p>
+      ${recipes.map(([from, amount, to]) => `
+        <div class="row">
+          <div>
+            <strong>${amount} × ${R[from].name} → ${R[to].name}</strong>
+            <small>У тебя: ${count(from)} / ${amount}</small>
+          </div>
+          <button class="secondary" data-craft="${from}" ${count(from) < amount ? "disabled" : ""}>
+            Создать
+          </button>
+        </div>
+      `).join("")}
+    `;
+
+    view.querySelectorAll("[data-craft]").forEach(button => {
+      button.onclick = () => {
+        const [from, amount, to] = recipes.find(row => row[0] === button.dataset.craft);
+        if (count(from) < amount) return;
+
+        let removed = 0;
+        state.cards = state.cards.filter(card => {
+          if (card.rarity === from && removed < amount) {
+            removed++;
+            return false;
+          }
+          return true;
+        });
+          state.cards.push(makeCard(to));
+        save();
+        render();
+        say(`Создана карта «${R[to].name}»!`);
+      };
+    });
+  }
+
+  function storeMenuHTML() {
+    return `
+      <div class="store-menu">
+        <button data-store-page="shop" class="${storePage === "shop" ? "active" : ""}">
+          🛍 Магазин
+        </button>
+        <button data-store-page="local" class="${storePage === "local" ? "active" : ""}">
+          🏪 Локальный
+        </button>
+        <button data-store-page="global" class="${storePage === "global" ? "active" : ""}">
+          🌐 Глобальный
+        </button>
+      </div>
+    `;
+  }
+
+  function bindStoreMenu() {
+    view.querySelectorAll("[data-store-page]").forEach(button => {
+      button.onclick = () => {
+        storePage = button.dataset.storePage;
+        render();
+      };
+    });
   }
 
   function openPack(type) {
-    const packs={
-      normal:{cost:20, pulls:[["common",90],["uncommon",7],["rare",2],["epic",.99],["legendary",.01]]},
-      rare:{cost:100, pulls:[["rare",70],["epic",20],["legendary",5],["mythic",4],["secret",1]]}
+    const packs = {
+      normal: {
+        cost:20,
+        pulls:[
+          ["common",90], ["uncommon",7], ["rare",2],
+          ["epic",0.99], ["legendary",0.01]
+        ]
+      },
+      rare: {
+        cost:100,
+        pulls:[
+          ["rare",70], ["epic",20], ["legendary",5],
+          ["mythic",4], ["secret",1]
+        ]
+      }
     };
-    const p=packs[type];
-    if(state.coins<p.cost)return say("Не хватает монет");
-    state.coins-=p.cost;
-    const r=weighted(p.pulls);
-    state.cards.push(makeCard(r)); save(); render();
-    say(`В наборе карта «${R[r].name}»!`);
+
+    const pack = packs[type];
+    if (state.coins < pack.cost) return say("Не хватает монет");
+
+    state.coins -= pack.cost;
+    const rarity = weighted(pack.pulls);
+    state.cards.push(makeCard(rarity));
+
+    save();
+    render();
+    say(`В наборе карта «${R[rarity].name}»!`);
   }
+
   function renderShop() {
-    const cost=100+(state.cooldownLevel||0)*100;
-    view.innerHTML=`<h2>🎁 Магазин</h2>
-      <p class="note">Наборы дают одну карту со случайным шансом. Вероятности указаны для каждого набора.</p>
-      <div class="row"><div><strong>Обычный набор · 20 🪙</strong>
-        <small>Обычная 90% · Необычная 7% · Редкая 2% · Эпическая 0,99% · Легендарная 0,01%</small></div>
-        <button class="secondary" id="normal">Купить</button></div>
-      <div class="row"><div><strong>Редкий набор · 100 🪙</strong>
-        <small>Редкая 70% · Эпическая 20% · Легендарная 5% · Мифическая 4% · Секретная 1%</small></div>
-        <button class="secondary" id="rare">Купить</button></div>
-      <div class="row"><div><strong>Быстрый сбор</strong>
-        <small>Минус 5 минут к таймеру · ${cost} 🪙 · минимум 15 минут</small></div>
-        <button class="secondary" id="fast" ${cooldown()<=900000?"disabled":""}>Улучшить</button></div>`;
-    document.getElementById("normal").onclick=()=>openPack("normal");
-    document.getElementById("rare").onclick=()=>openPack("rare");
-    document.getElementById("fast").onclick=()=>{
-      if(cooldown()<=900000)return say("Уже достигнут максимум");
-      if(state.coins<cost)return say("Не хватает монет");
-      state.coins-=cost; state.cooldownLevel=(state.cooldownLevel||0)+1;
-      save(); render(); say("Таймер сбора улучшен!");
+    const fastCost = 100 + (state.cooldownLevel || 0) * 100;
+
+    view.innerHTML = `
+      <h2>🎁 Наборы и улучшения</h2>
+      <p class="note">Каждый набор выдаёт одну карту со случайным шансом.</p>
+
+      <div class="row">
+        <div>
+          <strong>Обычный набор · 20 🪙</strong>
+          <small>Обычная 90% · Необычная 7% · Редкая 2% · Эпическая 0,99% · Легендарная 0,01%</small>
+        </div>
+        <button class="secondary" id="buyNormalPack">Купить</button>
+      </div>
+
+      <div class="row">
+        <div>
+          <strong>Редкий набор · 100 🪙</strong>
+          <small>Редкая 70% · Эпическая 20% · Легендарная 5% · Мифическая 4% · Секретная 1%</small>
+        </div>
+        <button class="secondary" id="buyRarePack">Купить</button>
+      </div>
+
+      <div class="row">
+        <div>
+          <strong>Быстрый сбор</strong>
+          <small>Минус 5 минут к таймеру · ${fastCost} 🪙 · минимум 15 минут</small>
+        </div>
+        <button class="secondary" id="buyFast" ${cooldown() <= 900000 ? "disabled" : ""}>
+          Улучшить
+        </button>
+      </div>
+    `;
+
+    document.getElementById("buyNormalPack").onclick = () => openPack("normal");
+    document.getElementById("buyRarePack").onclick = () => openPack("rare");
+
+    document.getElementById("buyFast").onclick = () => {
+      if (cooldown() <= 900000) return say("Уже достигнут максимум");
+      if (state.coins < fastCost) return say("Не хватает монет");
+
+      state.coins -= fastCost;
+      state.cooldownLevel = (state.cooldownLevel || 0) + 1;
+      save();
+      render();
+      say("Таймер сбора улучшен!");
     };
   }
 
   function renderLocal() {
-    view.innerHTML=`<h2>🏪 Локальный маркет</h2>
-      <p class="note">Фиксированные цены. Продажа удаляет выбранную карту и начисляет монеты; покупка создаёт карту этого ранга.</p>
-      <div class="row"><div><strong>Купить карту</strong><small>Выбери ранг по фиксированной цене</small></div>
-        <select id="localRarity">${order.map(r=>`<option value="${r}">${R[r].name} — ${R[r].price} 🪙</option>`).join("")}</select>
-        <button class="secondary" id="localBuy">Купить</button></div>
+    view.innerHTML = `
+      <h2>🏪 Локальный маркет</h2>
+      <p class="note">
+        Фиксированные цены. Покупка создаёт карту выбранного ранга.
+        При продаже карта удаляется из коллекции.
+      </p>
+
+      <div class="row">
+        <div>
+          <strong>Купить карту</strong>
+          <small>Выбери ранг по фиксированной цене</small>
+        </div>
+        <select id="localRarity">
+          ${order.map(rarity => `
+            <option value="${rarity}">${R[rarity].name} — ${R[rarity].price} 🪙</option>
+          `).join("")}
+        </select>
+        <button class="secondary" id="localBuy">Купить</button>
+      </div>
+
       <h2 style="margin-top:18px">Продать свою карту</h2>
-      ${state.cards.length ? `<div class="grid">${state.cards.map(c=>cardHTML(c,
-        `<button class="secondary" data-sell="${esc(c.id)}">Продать · ${R[c.rarity].price} 🪙</button>`)).join("")}</div>`
-        : `<div class="empty">Нет карт для продажи.</div>`}`;
-    document.getElementById("localBuy").onclick=()=>{
-      const r=document.getElementById("localRarity").value, price=R[r].price;
-      if(state.coins<price)return say("Не хватает монет");
-      state.coins-=price; state.cards.push(makeCard(r)); save(); render(); say(`Куплена карта «${R[r].name}»`);
+      ${state.cards.length
+        ? `<div class="grid">${state.cards.map(card => cardHTML(card,
+            `<button class="secondary" data-local-sell="${escapeHTML(card.id)}">
+                          Продать · ${R[card.rarity].price} 🪙
+            </button>`
+          )).join("")}</div>`
+        : `<div class="empty">Нет карт для продажи.</div>`
+      }
+    `;
+
+    document.getElementById("localBuy").onclick = () => {
+      const rarity = document.getElementById("localRarity").value;
+      const price = R[rarity].price;
+      if (state.coins < price) return say("Не хватает монет");
+
+      state.coins -= price;
+      state.cards.push(makeCard(rarity));
+      save();
+      render();
+      say(`Куплена карта «${R[rarity].name}»`);
     };
-    view.querySelectorAll("[data-sell]").forEach(b=>b.onclick=()=>{
-      const i=state.cards.findIndex(c=>String(c.id)===b.dataset.sell); if(i<0)return;
-      const c=state.cards.splice(i,1)[0]; state.coins+=R[c.rarity].price;
-      save(); render(); say(`Продано за ${R[c.rarity].price} монет`);
+
+    view.querySelectorAll("[data-local-sell]").forEach(button => {
+      button.onclick = () => {
+        const index = state.cards.findIndex(card => String(card.id) === button.dataset.localSell);
+        if (index < 0) return;
+
+        const [card] = state.cards.splice(index, 1);
+        state.coins += R[card.rarity].price;
+        save();
+        render();
+        say(`Продано за ${R[card.rarity].price} монет`);
+      };
     });
   }
 
   function renderGlobal() {
-    const mine=state.cards;
-    const offers=listings.filter(x=>x.owner!==state.name);
-    const own=listings.filter(x=>x.owner===state.name);     view.innerHTML=`<h2>🌐 Глобальный маркет</h2>
-      <p class="note">Цена объявления — от 1 до 9 999 999 999 монет. Можно выставить карту на продажу или предложить обмен. Сейчас рынок демонстрационный: объявления не видны на других устройствах без сервера.</p>
-      <div class="row"><div><strong>Имя игрока</strong><small>Для демонстрации объявлений на этом устройстве</small></div>
-        <button class="secondary" id="changeName">${esc(state.name)} · сменить</button></div>
+    const offers = listings.filter(item => item.ownerId !== state.playerId);
+    const ownOffers = listings.filter(item => item.ownerId === state.playerId);
+
+    view.innerHTML = `
+      <h2>🌐 Глобальный маркет</h2>
+      <p class="note">
+        Выставляй карты на продажу или предлагай обмен. Цена продажи — от 1 до
+        9 999 999 999 монет. В этой версии объявления сохраняются в браузере;
+        для общего рынка между устройствами нужен сервер.
+      </p>
+
+      <div class="row">
+        <div>
+          <strong>Имя игрока</strong>
+          <small>Твой личный ID: ${escapeHTML(state.playerId)}</small>
+        </div>
+        <button class="secondary" id="changeName">${escapeHTML(state.name)} · сменить</button>
+      </div>
+
       <h2 style="margin-top:16px">Выставить карту</h2>
-      ${mine.length ? `<div class="market-form">
-        <select id="offerCard" class="field">${mine.map(c=>`<option value="${esc(c.id)}">${R[c.rarity].name} · ур. ${c.level||1} · ${esc(String(c.id).slice(0,8))}</option>`).join("")}</select>
-        <select id="offerType" class="field"><option value="sale">Продажа за монеты</option><option value="trade">Обмен на карту выбранного ранга</option></select>
-        <input id="offerPrice" class="field" type="number" min="1" max="9999999999" value="100" placeholder="Цена от 1 до 9999999999">
-        <select id="wantRarity" class="field">${order.map(r=>`<option value="${r}">При обмене хочу: ${R[r].name}</option>`).join("")}</select>
-        <button class="action" id="post">Опубликовать объявление</button>
-      </div>` : `<div class="empty">Нужна карта, чтобы создать объявление.</div>`}
+      ${state.cards.length ? `
+        <div class="market-form">
+          <select id="offerCard" class="field">
+            ${state.cards.map(card => `
+              <option value="${escapeHTML(card.id)}">
+                ${R[card.rarity].name} · ур. ${card.level || 1} · ${escapeHTML(String(card.id).slice(0,8))}
+              </option>
+            `).join("")}
+          </select>
+
+          <select id="offerType" class="field">
+            <option value="sale">Продажа за монеты</option>
+            <option value="trade">Обмен на карту выбранного ранга</option>
+          </select>
+
+          <input id="offerPrice" class="field" type="number" min="1" max="9999999999" value="100">
+
+          <select id="wantRarity" class="field">
+            ${order.map(rarity => `
+              <option value="${rarity}">При обмене хочу: ${R[rarity].name}</option>
+            `).join("")}
+          </select>
+
+          <button class="action" id="publishOffer">Опубликовать объявление</button>
+        </div>
+      ` : `<div class="empty">Нужна карта, чтобы создать объявление.</div>`}
+
       <h2>Объявления игроков <span class="badge">${offers.length}</span></h2>
-      ${offers.length ? offers.map(x=>`<div class="row">
-        <div><strong>${R[x.card.rarity].name} · ${x.type==="sale" ? Number(x.price).toLocaleString()+" 🪙" : "обмен на "+R[x.want].name}</strong>
-        <small>Игрок: ${esc(x.owner)} · карта ур. ${x.card.level||1}</small></div>
-        <button class="secondary" data-accept="${esc(x.id)}">${x.type==="sale"?"Купить":"Обменять"}</button>
-      </div>`).join("") : `<div class="empty">Пока нет объявлений других игроков.</div>`}
+      ${offers.length ? offers.map(item => `
+        <div class="row">
+          <div>
+            <strong>
+              ${R[item.card.rarity].name} ·
+              ${item.type === "sale"
+                ? Number(item.price).toLocaleString("ru-RU") + " 🪙"
+                : "обмен на " + R[item.want].name}
+            </strong>
+            <small>Игрок: ${escapeHTML(item.ownerName || "Игрок")} · ID: ${escapeHTML(item.ownerId)}</small>
+          </div>
+          <button class="secondary" data-accept="${escapeHTML(item.id)}">
+            ${item.type === "sale" ? "Купить" : "Обменять"}
+          </button>
+        </div>
+      `).join("") : `<div class="empty">Пока нет объявлений других игроков.</div>`}
+
       <h2 style="margin-top:18px">Мои объявления</h2>
-      ${own.length ? own.map(x=>`<div class="row"><div><strong>${R[x.card.rarity].name} · ${x.type==="sale"?Number(x.price).toLocaleString()+" 🪙":"обмен на "+R[x.want].name}</strong><small>Карта временно находится в объявлении</small></div><button class="secondary" data-cancel="${esc(x.id)}">Отменить</button></div>`).join("")
-        : `<div class="small">У тебя пока нет активных объявлений.</div>`}`;
+      ${ownOffers.length ? ownOffers.map(item => `
+        <div class="row">
+          <div>
+            <strong>
+              ${R[item.card.rarity].name} ·
+              ${item.type === "sale"
+                ? Number(item.price).toLocaleString("ru-RU") + " 🪙"
+                : "обмен на " + R[item.want].name}
+                            </strong>
+            <small>Карта временно находится в объявлении</small>
+          </div>
+          <button class="secondary" data-cancel="${escapeHTML(item.id)}">Отменить</button>
+        </div>
+      `).join("") : `<div class="small">У тебя пока нет активных объявлений.</div>`}
+    `;
 
-    document.getElementById("changeName").onclick=()=>{
-      const name=prompt("Имя игрока:",state.name);
-      if(name && name.trim()){ state.name=name.trim().slice(0,24); save(); render(); }
-    };
-    const post=document.getElementById("post");
-    if(post) post.onclick=()=>{
-      const id=document.getElementById("offerCard").value;
-      const i=state.cards.findIndex(c=>String(c.id)===id); if(i<0)return;
-      const type=document.getElementById("offerType").value;
-      const price=Number(document.getElementById("offerPrice").value);
-      if(type==="sale" && (!Number.isInteger(price)||price<1||price>9999999999))
-        return say("Укажи цену от 1 до 9 999 999 999");
-      const card=state.cards.splice(i,1)[0];
-      listings.push({id:String(Date.now())+Math.random(),owner:state.name,type,price,
-        want:document.getElementById("wantRarity").value,card});
-      save(); render(); say("Объявление опубликовано");
-    };
-    view.querySelectorAll("[data-cancel]").forEach(b=>b.onclick=()=>{
-      const i=listings.findIndex(x=>x.id===b.dataset.cancel && x.owner===state.name);
-      if(i<0)return;
-      state.cards.push(listings.splice(i,1)[0].card); save(); render(); say("Объявление отменено, карта возвращена");
-    });
-    view.querySelectorAll("[data-accept]").forEach(b=>b.onclick=()=>{
-      const x=listings.find(o=>o.id===b.dataset.accept); if(!x)return;
-      if(x.type==="sale") {
-        if(state.coins<x.price)return say("Не хватает монет");
-        state.coins-=x.price; state.cards.push(x.card);
-        // В демо начисление продавцу сохраняется в локальном кошельке рынка.
-        listings.splice(listings.indexOf(x),1);        save(); render(); say("Покупка завершена в демо-маркете");
-      } else {
-        const candidates=state.cards.filter(c=>c.rarity===x.want);
-        if(!candidates.length)return say(`Для обмена нужна карта «${R[x.want].name}»`);
-        const chosen=candidates[0];
-        state.cards=state.cards.filter(c=>c.id!==chosen.id);
-        state.cards.push(x.card);
-        // В демо полученная карта покупателя возвращается в объявление продавца.
-        x.card=chosen;
-        x.want=chosen.rarity;
-        x.type="trade";
-        save(); render(); say("Обмен выполнен в демо-маркете");
+    document.getElementById("changeName").onclick = () => {
+      const name = prompt("Имя игрока:", state.name);
+      if (name && name.trim()) {
+        state.name = name.trim().slice(0, 24);
+        save();
+        render();
       }
+    };
+
+    const publishButton = document.getElementById("publishOffer");
+    if (publishButton) {
+      publishButton.onclick = () => {
+        const cardId = document.getElementById("offerCard").value;
+        const index = state.cards.findIndex(card => String(card.id) === cardId);
+        if (index < 0) return;
+
+        const type = document.getElementById("offerType").value;
+        const price = Number(document.getElementById("offerPrice").value);
+
+        if (type === "sale" &&
+            (!Number.isInteger(price) || price < 1 || price > 9999999999)) {
+          return say("Укажи цену от 1 до 9 999 999 999");
+        }
+
+        const card = state.cards.splice(index, 1)[0];
+
+        listings.push({
+          id: String(Date.now()) + Math.random().toString(36).slice(2),
+          ownerId: state.playerId,
+          ownerName: state.name,
+          type,
+          price,
+          want: document.getElementById("wantRarity").value,
+          card
+        });
+
+        save();
+        render();
+        say("Объявление опубликовано");
+      };
+    }
+
+    view.querySelectorAll("[data-cancel]").forEach(button => {
+      button.onclick = () => {
+        const index = listings.findIndex(item =>
+          item.id === button.dataset.cancel && item.ownerId === state.playerId
+        );
+        if (index < 0) return;
+
+        state.cards.push(listings.splice(index, 1)[0].card);
+        save();
+        render();
+        say("Объявление отменено, карта возвращена");
+      };
+    });
+
+    view.querySelectorAll("[data-accept]").forEach(button => {
+      button.onclick = () => {
+        const item = listings.find(offer => offer.id === button.dataset.accept);
+        if (!item) return;
+
+        if (item.type === "sale") {
+          if (state.coins < item.price) return say("Не хватает монет");
+
+          state.coins -= item.price;
+          state.cards.push(item.card);
+          listings = listings.filter(offer => offer.id !== item.id);
+
+          save();
+          render();
+          say("Покупка выполнена в демо-маркете");
+          return;
+        }
+
+        const wantedCard = state.cards.find(card => card.rarity === item.want);
+        if (!wantedCard) return say(`Для обмена нужна карта «${R[item.want].name}»`);
+
+        state.cards = state.cards.filter(card => card.id !== wantedCard.id);
+        state.cards.push(item.card);
+        listings = listings.filter(offer => offer.id !== item.id);
+
+        save();
+        render();
+        say("Обмен выполнен в демо-маркете");
+      };
     });
   }
 
-  document.querySelectorAll(".nav button").forEach(b=>b.onclick=()=>{
-    document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("active"));
-    b.classList.add("active"); tab=b.dataset.tab; render();
-  });
-  for(let i=0;i<32;i++){
-    const f=document.createElement("span"); f.className="flake"; f.textContent="❄";
-    f.style.left=Math.random()*100+"%"; f.style.fontSize=(8+Math.random()*13)+"px";
-    f.style.animationDuration=(7+Math.random()*12)+"s";
-    f.style.animationDelay=(-Math.random()*15)+"s";
-    document.getElementById("snow").appendChild(f);
+  function renderLeaderboard() {
+    upsertLeaderboard();
+
+    const categories = [
+      ["cards", "🎴 По количеству карт"],
+      ["coins", "🪙 По количеству монет"],
+      ["wins", "🏆 По количеству побед"]
+    ];
+
+    view.innerHTML = `
+      <h2>🏆 Топ игроков</h2>
+      <p class="note">
+        Личный ID присваивается автоматически. Победы можно записывать из игрового
+        кода вызовом <code>recordPlayerWin()</code>. Топ хранится в этом браузере.
+      </p>
+
+      ${categories.map(([field, title]) => {
+        const sorted = [...leaderboard]
+          .sort((a, b) => (Number(b[field]) || 0) - (Number(a[field]) || 0))
+          .slice(0, 10);
+
+        return `
+          <h2 style="margin-top:18px">${title}</h2>
+          ${sorted.length ? sorted.map((player, index) => `
+            <div class="row">
+              <div>
+                <strong>${index + 1}. ${escapeHTML(player.name || "Игрок")}</strong>
+                <small>ID: ${escapeHTML(player.playerId)}</small>
+              </div>
+                            <strong>${Number(player[field] || 0).toLocaleString("ru-RU")}</strong>
+            </div>
+          `).join("") : `<div class="empty">Пока нет игроков в рейтинге.</div>`}
+        `;
+      }).join("")}
+    `;
   }
+
+  // Вызывай эту функцию после победы игрока в боевой системе.
+  window.recordPlayerWin = function() {
+    state.wins = (state.wins || 0) + 1;
+    save();
+    say("Победа записана!");
+  };
+
+  document.querySelectorAll(".nav button").forEach(button => {
+    button.onclick = () => {
+      document.querySelectorAll(".nav button").forEach(item => item.classList.remove("active"));
+      button.classList.add("active");
+      tab = button.dataset.tab;
+      render();
+    };
+  });
+
+  for (let i = 0; i < 32; i++) {
+    const flake = document.createElement("span");
+    flake.className = "flake";
+    flake.textContent = "❄";
+    flake.style.left = Math.random() * 100 + "%";
+    flake.style.fontSize = (8 + Math.random() * 13) + "px";
+    flake.style.animationDuration = (7 + Math.random() * 12) + "s";
+    flake.style.animationDelay = (-Math.random() * 15) + "s";
+    document.getElementById("snow").appendChild(flake);
+  }
+
+  upsertLeaderboard();
   render();
-  setInterval(()=>{ header(); if(tab==="collect")render(); },1000);
+  setInterval(() => {
+    header();
+    if (tab === "collect") render();
+  }, 1000);
 })();
 </script>
 </body>
