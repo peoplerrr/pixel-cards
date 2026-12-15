@@ -2,24 +2,21 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-  <meta name="theme-color" content="#071a20">
-  <title>Cards Pixel — Новогодний сезон</title>
-
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09201e">
+  <title>Cards Pixel — зимний сезон</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
   <style>
     :root {
       color-scheme: dark;
-      --bg: #071a20;
-      --panel: rgba(13, 40, 43, .9);
-      --panel-light: rgba(20, 57, 57, .94);
-      --border: rgba(180, 228, 209, .2);
-      --text: #f3fff8;
-      --muted: #b5cec4;
-      --green: #48d597;
-      --red: #ff6b68;
-      --gold: #ffd978;
+      --bg: #091b20;
+      --panel: rgba(16, 43, 43, .94);
+      --border: rgba(188, 233, 211, .2);
+      --text: #f3fff7;
+      --muted: #b4cec1;
+      --green: #4cdc9b;
+      --gold: #ffdc79;
     }
 
     * { box-sizing: border-box; }
@@ -28,10 +25,10 @@
       margin: 0;
       min-height: 100vh;
       color: var(--text);
-      font: 15px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font: 15px system-ui, sans-serif;
       background:
-        radial-gradient(ellipse at 50% -15%, #236256 0, transparent 45%),
-        linear-gradient(180deg, #102f35 0%, #091e26 48%, #07141d 100%);
+        radial-gradient(ellipse at 50% -10%, #24634f 0, transparent 46%),
+        linear-gradient(#102f32, #091b20 58%, #07141c);
     }
 
     #snow {
@@ -43,67 +40,28 @@
       pointer-events: none;
     }
 
-    .lights {
-      position: fixed;
-      top: 0;
-      left: 0;
-      z-index: 9;
-      width: 100%;
-      height: 12px;
-      pointer-events: none;
-      background: repeating-linear-gradient(
-        90deg,
-        transparent 0 25px,
-        rgba(255, 255, 255, .12) 26px 28px,
-        transparent 29px 52px
-      );
-    }
-
-    .lights::after {
-      content: "";
-      position: absolute;
-      top: 5px;
-      left: 0;
-      width: 100%;
-      height: 9px;
-      background: repeating-linear-gradient(
-        90deg,
-        #ff5858 0 6px,
-        transparent 6px 42px,
-        #ffe47b 42px 48px,
-        transparent 48px 84px,
-        #54e3a0 84px 90px,
-        transparent 90px 126px,
-        #79baff 126px 132px,
-        transparent 132px 168px
-      );
-      filter: drop-shadow(0 0 5px currentColor);
-      animation: twinkle 1.8s ease-in-out infinite alternate;
-    }
-
-    @keyframes twinkle {
-      from { opacity: .65; }
-      to { opacity: 1; }
-    }
+    header, nav, main, #notice { position: relative; }
+    header { z-index: 5; }
+    nav { z-index: 4; }
+    main { z-index: 1; }
 
     header {
       position: sticky;
       top: 0;
-      z-index: 5;
-      padding: 18px 14px 12px;
+      padding: 15px;
+      background: rgba(7, 26, 31, .93);
       border-bottom: 1px solid var(--border);
-      background: rgba(7, 26, 32, .9);
-      backdrop-filter: blur(12px);
+      backdrop-filter: blur(10px);
     }
 
     h1 { margin: 0; font-size: 20px; }
     h2 { margin: 0 0 12px; font-size: 18px; }
-    h3 { margin: 0 0 8px; font-size: 16px; }
+    h3 { margin: 0 0 9px; font-size: 16px; }
     p { line-height: 1.45; }
-    .muted, .small { color: var(--muted); }
-    .small { font-size: 12px; }
+    .small { color: var(--muted); font-size: 12px; }
+    .muted { color: var(--muted); }
 
-    .profile-line {
+    .player {
       display: flex;
       align-items: center;
       gap: 10px;
@@ -115,85 +73,69 @@
       flex: 0 0 42px;
       object-fit: cover;
       border-radius: 50%;
-      border: 2px solid #93eac1;
-      background: #1a3b3d;
+      border: 2px solid var(--green);
+      background: #244a43;
     }
 
-    #player-summary {
-      margin-top: 3px;
-      color: var(--muted);
-      font-size: 13px;
-    }
+    #player-summary { color: var(--muted); font-size: 13px; }
 
     nav {
       position: sticky;
-      top: 75px;
-      z-index: 4;
+      top: 72px;
       display: flex;
       gap: 7px;
       padding: 10px;
       overflow-x: auto;
-      background: rgba(7, 26, 32, .87);
+      background: rgba(7, 26, 31, .9);
       backdrop-filter: blur(10px);
     }
 
     button, input, select {
       min-height: 40px;
       padding: 9px 12px;
+      color: var(--text);
+      background: #193a3a;
       border: 1px solid var(--border);
       border-radius: 11px;
-      color: var(--text);
-      background: #17383a;
       font: inherit;
     }
 
-    button {
-      cursor: pointer;
-      transition: transform .15s, background .15s;
-    }
-
-    button:hover { background: #20524a; }
-    button:active { transform: scale(.97); }
+    button { cursor: pointer; }
+    button:hover { background: #24564a; }
     button:disabled { opacity: .5; cursor: not-allowed; }
     nav button, .row button { white-space: nowrap; }
 
-    nav button.active,
-    .market-tab.active,
-    .rating-tab.active {
-      border-color: #70e2ac;
+    button.active {
+      border-color: #67dda4;
       background: #24664f;
-      box-shadow: 0 0 14px rgba(72, 213, 151, .2);
     }
 
-    input::placeholder { color: #9bb5ab; }
-
     main {
-      position: relative;
-      z-index: 1;
       max-width: 900px;
       margin: auto;
       padding: 0 10px 30px;
-    }    section { display: none; }
+    }
+
+    section { display: none; }
     section.active { display: block; }
 
     .panel {
       margin-bottom: 10px;
       padding: 14px;
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 15px;
       background: var(--panel);
-      box-shadow: 0 8px 26px rgba(0, 0, 0, .16);
-      backdrop-filter: blur(8px);
+      box-shadow: 0 8px 24px #0003;
     }
 
     .row {
       display: flex;
       align-items: center;
-      gap: 8px;
       flex-wrap: wrap;
+      gap: 8px;
     }
 
-    .row.between { justify-content: space-between; }
+    .between { justify-content: space-between; }
 
     .grid {
       display: grid;
@@ -202,113 +144,83 @@
     }
 
     .card {
-      aspect-ratio: 1 / 1;
       min-width: 0;
+      aspect-ratio: 1;
       padding: 10px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       overflow: hidden;
       border: 2px solid var(--rank-color);
-      border-radius: 15px;
+      border-radius: 14px;
       background:
-        radial-gradient(circle at 80% 10%,
-          color-mix(in srgb, var(--rank-color), transparent 74%),
-          transparent 58%),
-        #122c31;
-      box-shadow: 0 0 13px color-mix(in srgb, var(--rank-color), transparent 67%);
+        radial-gradient(circle at 80% 10%, color-mix(in srgb, var(--rank-color), transparent 76%), transparent 60%),
+        #102c30;
+      box-shadow: 0 0 14px color-mix(in srgb, var(--rank-color), transparent 68%);
     }
 
     .card.secret {
-      color: #fff;
-      background:
-        radial-gradient(circle at 80% 10%, #373737, transparent 60%),
-        #080b0c;
+      background: radial-gradient(circle at 80% 10%, #343434, transparent 60%), #080909;
     }
 
-    .rank { color: var(--rank-color); font-weight: 750; }
+    .rank { color: var(--rank-color); font-weight: 800; }
     .card strong { overflow-wrap: anywhere; }
-    .price { color: var(--gold); font-weight: 750; }
-    .card button { min-height: 34px; padding: 6px; font-size: 12px; }
+    .card button { min-height: 32px; padding: 5px; font-size: 12px; }
+        .price { color: var(--gold); font-weight: 750; }
+    .status { min-height: 22px; padding: 3px 12px; color: var(--gold); }
 
-    .status {
-      position: relative;
-      z-index: 2;
-      min-height: 22px;
-      padding: 0 12px;
-      color: var(--gold);
+    .market-panel[hidden] { display: none; }
+
+    .meter {
+      height: 8px;
+      margin: 8px 0;
+      overflow: hidden;
+      border-radius: 99px;
+      background: #203a3b;
     }
 
-    .market-view[hidden] { display: none; }
-
-    .wheel {
-      display: none;
-      width: 100px;
-      height: 100px;
-      margin: 14px auto;
-      border: 8px solid #ffe47b;
-      border-radius: 50%;
-      background: conic-gradient(
-        #4b9cff 0 45deg, #bd77ff 45deg 90deg,
-        #36d878 90deg 135deg, #ffbd38 135deg 180deg,
-        #4b9cff 180deg 225deg, #bd77ff 225deg 270deg,
-        #36d878 270deg 315deg, #ffbd38 315deg
-      );
+    .meter > div {
+      height: 100%;
+      background: linear-gradient(90deg, #39bd82, #c7f28b);
     }
-
-    .wheel.spinning {
-      display: block;
-      animation: spin 1.5s ease-out;
-    }
-
-    @keyframes spin { to { transform: rotate(1080deg); } }
 
     @media (max-width: 480px) {
       .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .row > input, .row > select { flex: 1 1 130px; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: .01ms !important;
-        animation-iteration-count: 1 !important;
-        scroll-behavior: auto !important;
-      }
     }
   </style>
 </head>
 
 <body>
   <canvas id="snow" aria-hidden="true"></canvas>
-  <div class="lights" aria-hidden="true"></div>
 
   <header>
-    <div class="profile-line">
-      <img id="avatar" class="avatar" alt="Аватар игрока">
+    <div class="player">
+      <img id="avatar" class="avatar" alt="Аватар">
       <div>
         <h1>🎄 Cards Pixel</h1>
-        <div id="player-summary">Подключение к игре…</div>
+        <div id="player-summary">Загрузка…</div>
       </div>
     </div>
   </header>
 
-  <nav id="navigation">
+  <nav id="tabs">
     <button class="active" data-tab="shop">🎁 Магазин</button>
-    <button data-tab="inventory">🃏 Мои карты</button>
+    <button data-tab="inventory">🃏 Инвентарь</button>
     <button data-tab="profile">👤 Профиль</button>
-    <button data-tab="rating">🏆 Топ игроков</button>
+    <button data-tab="rating">🏆 Рейтинг</button>
   </nav>
 
-  <div id="status" class="status"></div>
+  <div id="notice" class="status"></div>
 
   <main>
     <section id="shop" class="active">
       <div class="panel">
         <div class="row between">
           <strong>🪙 Баланс</strong>
-          <span id="balance">—</span>
+          <span id="coins" class="price">0</span>
         </div>
-        <div class="small">Доход: <span id="income">—</span> монет в час</div>
+        <div class="small">Пассивный доход: <span id="income">0</span> монет/час</div>
       </div>
 
       <div class="panel">
@@ -317,7 +229,7 @@
       </div>
 
       <div class="panel">
-        <h2>🛒 Маркеты и обмен</h2>
+        <h2>🛒 Маркет</h2>
         <div class="row">
           <button class="market-tab active" data-market="local">Локальный</button>
           <button class="market-tab" data-market="global">Глобальный</button>
@@ -325,38 +237,41 @@
         </div>
       </div>
 
-      <div id="local-market" class="market-view">        <div class="panel">
+      <div id="local-market" class="market-panel">
+        <div class="panel">
           <h3>Продажа системе</h3>
-          <p class="small">В локальном маркете можно только продавать карты.</p>
+          <p class="small">На локальном маркете можно продавать, но нельзя покупать карты.</p>
           <div id="local-cards" class="grid"></div>
         </div>
       </div>
 
-      <div id="global-market" class="market-view" hidden>
+      <div id="global-market" class="market-panel" hidden>
         <div class="panel">
-          <h3>Выставить карту на продажу</h3>
+          <h3>Выставить карту</h3>
           <form id="list-form" class="row">
-            <select id="list-card" required aria-label="Выберите карту"></select>
+            <select id="list-card" required aria-label="Карта для продажи"></select>
             <input id="list-price" type="number" min="1" max="9999999999"
-                   placeholder="Цена в монетах" required>
-            <button type="submit">Выставить</button>
+                   placeholder="Цена" required>
+            <button>Выставить</button>
           </form>
-          <p class="small">Цена: от 1 до 9 999 999 999 монет.</p>
+          <p class="small">Цена объявления: от 1 до 9 999 999 999 монет.</p>
         </div>
         <div class="panel">
-          <h3>Объявления игроков</h3>
+          <h3>Объявления</h3>
           <div id="listings" class="grid"></div>
         </div>
       </div>
 
-      <div id="trade-market" class="market-view" hidden>
+      <div id="trade-market" class="market-panel" hidden>
         <div class="panel">
           <h3>Предложить обмен</h3>
           <form id="trade-form" class="row">
             <input id="target-id" placeholder="ID игрока" required>
-            <select id="trade-card" required aria-label="Карта для обмена"></select>
-            <button type="submit">Отправить</button>
+            <select id="offer-card" required aria-label="Ваша карта"></select>
+            <input id="wanted-card" placeholder="ID карты, которую хотите" required>
+            <button>Отправить</button>
           </form>
+          <p class="small">Прототип принимает обмены только между профилями, доступными в этом браузере.</p>
         </div>
         <div class="panel">
           <h3>Входящие предложения</h3>
@@ -371,17 +286,28 @@
 
     <section id="inventory">
       <div class="panel">
-        <h2>🃏 Мои карты</h2>
+        <div class="row between">
+          <h2>🃏 Инвентарь</h2>
+          <span id="storage-count"></span>
+        </div>
         <div id="cards" class="grid"></div>
       </div>
+
       <div class="panel">
-        <h2>🎡 Колесо фортуны</h2>
-        <p class="small">
-          Шанс улучшения: обычная — 10%, необычная — 20%, редкая — 30%,
-          эпическая — 40%, легендарная — 50%, мифическая — 60%,
-          секретная — 70%.
-        </p>
-        <div id="wheel" class="wheel"></div>
+        <h2>⏱ Сбор карт</h2>
+        <p id="collect-info"></p>
+                <div class="meter"><div id="collect-progress"></div></div>
+        <button id="collect-button">Собрать карты</button>
+      </div>
+
+      <div class="panel">
+        <h2>⚙️ Улучшения</h2>
+        <div id="upgrades"></div>
+      </div>
+
+      <div class="panel">
+        <h2>🎡 Улучшение карты</h2>
+        <p class="small">Шанс успеха: 10% → 20% → 30% → 40% → 50% → 60% → 70%.</p>
         <div id="upgrade-cards" class="grid"></div>
       </div>
     </section>
@@ -395,326 +321,480 @@
 
     <section id="rating">
       <div class="panel">
-        <h2>🏆 Рейтинг игроков</h2>
+        <h2>🏆 Топ игроков</h2>
         <div class="row">
-          <button class="rating-tab active" data-rating="coins">По монетам</button>
-          <button class="rating-tab" data-rating="wins">По победам</button>
+          <button class="rating-tab active" data-rating="wins">По победам</button>
+          <button class="rating-tab" data-rating="coins">По монетам</button>
           <button class="rating-tab" data-rating="cards">По картам</button>
         </div>
         <div id="leaderboard"></div>
+        <p class="small">В локальном прототипе отображается текущий игрок. Для общего рейтинга нужен сервер.</p>
       </div>
     </section>
   </main>
 
   <script>
-    // Новогодний снег: анимируется на canvas и не блокирует нажатия.
+    // Снегопад
     (() => {
-      const canvas = document.getElementById("snow");
+      const canvas = document.querySelector("#snow");
       const ctx = canvas.getContext("2d");
-      const flakes = [];
-      let width = 0;
-      let height = 0;
-      let animationId;
+      let flakes = [];
+      let w = 0, h = 0, raf;
 
       function resize() {
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        width = window.innerWidth;
-        height = window.innerHeight;
-        canvas.width = Math.floor(width * dpr);
-        canvas.height = Math.floor(height * dpr);
+        const dpr = Math.min(devicePixelRatio || 1, 2);
+        w = innerWidth;
+        h = innerHeight;
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-        const count = Math.min(100, Math.floor(width / 7));
-        flakes.length = 0;
-
-        for (let i = 0; i < count; i++) {
-          flakes.push({
-            x: Math.random() * width,
-            y: Math.random() * height,
-            r: Math.random() * 2.2 + .6,
-            speed: Math.random() * 1.1 + .35,
-            drift: Math.random() * .7 - .35,
-            opacity: Math.random() * .6 + .25
-          });
-        }
+        flakes = Array.from({ length: Math.min(110, Math.floor(w / 6)) }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 2 + .6,
+          v: Math.random() * 1 + .4,
+          drift: Math.random() * .7 - .35
+        }));
       }
 
       function draw() {
-        ctx.clearRect(0, 0, width, height);
-
-        for (const flake of flakes) {
+        ctx.clearRect(0, 0, w, h);
+        for (const f of flakes) {
           ctx.beginPath();
-          ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(239, 255, 255, ${flake.opacity})`;
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(245,255,255,.8)";
           ctx.fill();
-
-          flake.y += flake.speed;
-                    flake.x += flake.drift + Math.sin(flake.y / 35) * .25;
-
-          if (flake.y > height + 5) {
-            flake.y = -5;
-            flake.x = Math.random() * width;
-          }
-          if (flake.x < -5) flake.x = width + 5;
-          if (flake.x > width + 5) flake.x = -5;
+          f.y += f.v;
+          f.x += f.drift + Math.sin(f.y / 35) * .2;
+          if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
+          if (f.x < -5) f.x = w + 5;
+          if (f.x > w + 5) f.x = -5;
         }
-
-        animationId = requestAnimationFrame(draw);
+        raf = requestAnimationFrame(draw);
       }
 
       resize();
       draw();
-      window.addEventListener("resize", resize);
+      addEventListener("resize", resize);
       document.addEventListener("visibilitychange", () => {
-        if (document.hidden) cancelAnimationFrame(animationId);
+        if (document.hidden) cancelAnimationFrame(raf);
         else draw();
       });
     })();
 
-    const RANKS = {
-      "Обычная":     { color: "#ffffff", localPrice: 40 },
-      "Необычная":   { color: "#36d878", localPrice: 80 },
-      "Редкая":      { color: "#4b9cff", localPrice: 160 },
-      "Эпическая":   { color: "#bd77ff", localPrice: 320 },
-      "Легендарная": { color: "#ffe24a", localPrice: 640 },
-      "Мифическая":  { color: "#ffbd38", localPrice: 1000 },
-      "Секретная":   { color: "#777777", localPrice: 1488 }
-    };
+    const RANKS = [
+      { name: "Обычная",     color: "#ffffff", min: 1,    max: 50,    income: 50,   sell: 40 },
+      { name: "Необычная",   color: "#35dc78", min: 51,   max: 200,   income: 250,  sell: 80 },
+      { name: "Редкая",      color: "#4b9cff", min: 201,  max: 500,   income: 500,  sell: 160 },
+      { name: "Эпическая",   color: "#bd77ff", min: 501,  max: 1000,  income: 700,  sell: 320 },
+      { name: "Легендарная", color: "#ffe24a", min: 1001, max: 2000,  income: 1000, sell: 640 },
+      { name: "Мифическая",  color: "#ffae37", min: 2001, max: 5000,  income: 2000, sell: 1000 },
+      { name: "Секретная",   color: "#050505", min: 5001, max: 20000, income: 5000, sell: 1488 }
+    ];
 
     const PACKS = [
       {
         id: "ordinary",
         name: "Обычный набор",
         price: 50,
-        odds: "Обычные 90% · Необычные 7% · Редкие 2% · Эпические 0,99% · Легендарные 0,01%"
+        odds: [[0, 90], [1, 7], [2, 2], [3, .99], [4, .01]]
       },
       {
         id: "rare",
         name: "Редкий набор",
         price: 500,
-        odds: "Редкие 70% · Эпические 20% · Легендарные 5% · Мифические 4% · Секретные 1%"
+        odds: [[2, 70], [3, 20], [4, 5], [5, 4], [6, 1]]
       }
     ];
 
-    let sessionToken = "";
-    let state = null;
-    let activeRating = "coins";
+    const SAVE_KEY = "cards-pixel-winter-v1";
+    const SHARED_KEY = "cards-pixel-shared-v1";
+    const now = () => Date.now();
+    const $ = s => document.querySelector(s);
 
-    const $ = selector => document.querySelector(selector);
-
-    function escapeHTML(value) {
-      return String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      })[char]);
+    function newId() {
+      return crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
     }
 
-    function notify(message) {
-      $("#status").textContent = message;
-      clearTimeout(notify.timer);
-      notify.timer = setTimeout(() => $("#status").textContent = "", 4500);
-    }
-
-    async function api(path, options = {}) {
-      const response = await fetch(path, {
-        ...options,
-        headers: {
-          "Content-Type": "application/json",
-          ...(sessionToken ? { "Authorization": `Bearer ${sessionToken}` } : {}),
-          ...(options.headers || {})
-        }
-      });
-
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || `Ошибка сервера: ${response.status}`);
-      return result;
-    }
-
-    async function performAction(action, payload = {}) {
+    function loadGame() {
       try {
-        const result = await api("/api/action", {
-          method: "POST",
-          body: JSON.stringify({ action, ...payload })
-        });
+        const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
+                if (saved) return saved;
+      } catch {}
 
-        if (result.state) {
-          state = result.state;
-          render();
-        }
+      const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
+      const id = tgUser?.id ? String(tgUser.id) : `local-${Math.floor(Math.random() * 900000 + 100000)}`;
 
-        notify(result.message || "Готово");
-      } catch (error) {
-        notify(error.message);
+      return {
+        player: {
+          id,
+          nick: tgUser?.first_name || "Зимний игрок",
+          avatar: tgUser?.photo_url || "",
+          coins: 500,
+          wins: 0,
+          capacity: 100,
+          collectLevel: 0,
+          amountLevel: 0,
+          storageLevel: 0,
+          lastCollect: now(),
+          lastIncome: now()
+        },
+        cards: []
+      };
+    }
+
+    let game = loadGame();
+    let ratingType = "wins";
+
+    function save() {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(game));
+    }
+
+    function shared() {
+      try {
+        return JSON.parse(localStorage.getItem(SHARED_KEY)) || { listings: [], trades: [] };
+      } catch {
+        return { listings: [], trades: [] };
       }
     }
 
-    function cardHTML(card, buttons = "") {
-      const rank = RANKS[card.rank] || { color: "#fff" };
+    function saveShared(data) {
+      localStorage.setItem(SHARED_KEY, JSON.stringify(data));
+    }
+
+    function notify(message) {
+      $("#notice").textContent = message;
+      clearTimeout(notify.timer);
+      notify.timer = setTimeout(() => $("#notice").textContent = "", 4000);
+    }
+
+    function rankIndex(name) {
+      return RANKS.findIndex(r => r.name === name);
+    }
+
+    // Случайное число смещено к меньшим значениям:
+    // чем выше мощность внутри диапазона, тем ниже шанс.
+    function weightedPower(rank) {
+      const r = RANKS[rank];
+      const t = Math.pow(Math.random(), 2.4);
+      return Math.floor(r.min + t * (r.max - r.min + 1));
+    }
+
+    function makeCard(rank) {
+      const r = RANKS[rank];
+      return {
+        id: newId(),
+        rank: r.name,
+        power: weightedPower(rank),
+        createdAt: now()
+      };
+    }
+
+    function addCard(card) {
+      if (game.cards.length >= game.player.capacity) {
+        notify("Инвентарь заполнен. Продай карты или увеличь хранилище.");
+        return false;
+      }
+      game.cards.push(card);
+      return true;
+    }
+
+    function collectMs() {
+      return (60 - game.player.collectLevel) * 60 * 1000;
+    }
+
+    function collectAmount() {
+      return 1 + game.player.amountLevel;
+    }
+
+    function getIncomePerHour() {
+      return game.cards.reduce((sum, card) => {
+        const rank = RANKS[rankIndex(card.rank)];
+        return sum + (rank?.income || 0);
+      }, 0);
+    }
+
+    function accrueIncome() {
+      const player = game.player;
+      const elapsed = Math.max(0, now() - player.lastIncome);
+      const earned = elapsed / 3600000 * getIncomePerHour();
+      if (earned >= 1) {
+        player.coins += earned;
+        player.lastIncome = now();
+      }
+    }
+
+    function weightedRank(odds) {
+      let roll = Math.random() * 100;
+      for (const [rank, chance] of odds) {
+        roll -= chance;
+        if (roll < 0) return rank;
+      }
+      return odds[odds.length - 1][0];
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, c => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[c]);
+    }
+
+    function cardHTML(card, controls = "") {
+      const index = rankIndex(card.rank);
+      const color = RANKS[index]?.color || "#fff";
       const secret = card.rank === "Секретная" ? "secret" : "";
 
-      return `
-        <div class="card ${secret}" style="--rank-color:${rank.color}">
-          <span class="rank">${escapeHTML(card.rank)}</span>
-          <strong>${escapeHTML(card.name || card.rank + " карта")}</strong>
-          <span class="small">Мощность: ${Number(card.power) || 0}</span>
-          ${buttons}
-        </div>`;
+      return `<article class="card ${secret}" style="--rank-color:${color}">
+        <span class="rank">${escapeHtml(card.rank)}</span>
+        <strong>${escapeHtml(card.rank)} карта</strong>
+        <span class="small">Мощность: ${Number(card.power)}</span>
+        ${controls}
+      </article>`;
+    }
+
+    function upgradeCost(base, multiplier, level) {
+      return Math.floor(base * Math.pow(multiplier, level));
     }
 
     function render() {
-      if (!state?.player) return;
+      accrueIncome();
+      save();
 
-      const player = state.player;
-      $("#avatar").src = player.avatar_url || "";
-      $("#player-summary").textContent = `${player.nick || "Игрок"} · ID: ${player.id}`;
-      $("#balance").textContent = `${Number(player.coins || 0).toLocaleString()} монет`;
-      $("#income").textContent = Number(player.income_per_hour || 0).toLocaleString();
+      const p = game.player;
+      $("#avatar").src = p.avatar || "data:image/svg+xml," + encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#24564a"/><text x="50" y="67" font-size="58" text-anchor="middle">🎄</text></svg>'
+      );
+      $("#player-summary").textContent = `${p.nick} · ID: ${p.id}`;
+      $("#coins").textContent = `${Math.floor(p.coins).toLocaleString()} монет`;
+      $("#income").textContent = getIncomePerHour().toLocaleString();
 
       $("#packs").innerHTML = PACKS.map(pack => `
         <div class="panel">
           <div class="row between">
             <strong>${pack.name}</strong>
             <span class="price">${pack.price} монет</span>
-                        <button data-action="open-pack" data-pack="${pack.id}">Открыть</button>
+            <button data-action="pack" data-id="${pack.id}">Открыть</button>
           </div>
-          <p class="small">${pack.odds}</p>
+          <p class="small">${pack.odds.map(([i, chance]) => `${RANKS[i].name} ${chance}%`).join(" · ")}</p>
         </div>
       `).join("");
 
-      const cards = state.cards || [];
-      const options = cards.map(card => `
-        <option value="${escapeHTML(card.id)}">
-          ${escapeHTML(card.rank)} · мощность ${Number(card.power) || 0}
-        </option>
-      `).join("");
+      const options = game.cards.map(c =>
+        `<option value="${escapeHtml(c.id)}">${escapeHtml(c.rank)} · ${c.power} силы</option>`
+      ).join("") || '<option value="">Нет карт</option>';
 
-      $("#list-card").innerHTML = options || '<option value="">Нет карт</option>';
-      $("#trade-card").innerHTML = options || '<option value="">Нет карт</option>';
+      $("#list-card").innerHTML = options;
+      $("#offer-card").innerHTML = options;
 
-      $("#local-cards").innerHTML = cards.length
-        ? cards.map(card => {
-            const price = RANKS[card.rank]?.localPrice || 0;
-            return cardHTML(card, `
-              <span class="price">${price} монет</span>
-              <button data-action="sell-local" data-card="${escapeHTML(card.id)}">
-                Продать системе
-              </button>
-            `);
+      $("#storage-count").textContent =
+        `${game.cards.length} / ${p.capacity} мест`;
+
+      $("#cards").innerHTML = game.cards.length
+        ? game.cards.map(c => cardHTML(c)).join("")
+        : '<p class="muted">Пока нет карт. Забери бесплатную карту после окончания таймера.</p>';
+
+      $("#local-cards").innerHTML = game.cards.length
+        ? game.cards.map(c => {
+            const price = RANKS[rankIndex(c.rank)].sell;
+            return cardHTML(c, `<span class="price">${price} монет</span>
+              <button data-action="sell-local" data-id="${c.id}">Продать системе</button>`);
           }).join("")
-        : '<p class="muted">У вас пока нет карт.</p>';
+        : '<p class="muted">Нет карт для продажи.</p>';
 
-      $("#cards").innerHTML = cards.length
-        ? cards.map(card => cardHTML(card)).join("")
-        : '<p class="muted">У вас пока нет карт.</p>';
+      $("#upgrade-cards").innerHTML = game.cards.length
+        ? game.cards.map(c => cardHTML(c,
+            `<button data-action="upgrade-card" data-id="${c.id}">🎡 Испытать удачу</button>`
+          )).join("")
+        : '<p class="muted">Сначала собери или купи карту.</p>';
 
-      $("#upgrade-cards").innerHTML = cards.length
-        ? cards.map(card => cardHTML(card, `
-            <button data-action="upgrade" data-card="${escapeHTML(card.id)}">
-              Крутить колесо
-            </button>
-          `)).join("")
-        : '<p class="muted">Сначала получите карту.</p>';
-
-      const listings = state.listings || [];
-      $("#listings").innerHTML = listings.length
-        ? listings.map(item => cardHTML(item.card, `
-            <span class="price">${Number(item.price).toLocaleString()} монет</span>
-            <span class="small">Продавец: ${escapeHTML(item.seller_nick || item.seller_id)}</span>
-            <button data-action="buy-listing" data-listing="${escapeHTML(item.id)}">Купить</button>
-          `)).join("")
-        : '<p class="muted">Активных объявлений нет.</p>';
-
-      renderTrades();
+      renderUpgrades();
+      renderCollection();
+      renderMarkets();
       renderProfile();
-      renderLeaderboard();
+      renderRating();
     }
 
-    function renderTrades() {
-      const incoming = state.trades?.incoming || [];
-      const outgoing = state.trades?.outgoing || [];
+    function renderUpgrades() {
+      const p = game.player;
+      const items = [
+        {
+          key: "collectLevel",
+          title: "−1 минута сбора",
+          desc: "Уменьшает время ожидания. Максимум: 50 уровней.",
+          max: 50, mult: 2,
+          level: p.collectLevel
+        },
+        {
+          key: "amountLevel",
+          title: "+1 карта за сбор",
+          desc: "Увеличивает количество карт за одно получение. Максимум: 50 уровней.",
+          max: 50, mult: 3,
+          level: p.amountLevel
+        },
+        {
+          key: "storageLevel",
+          title: "+100 мест в инвентаре",
+          desc: "Начальная вместимость — 100. Максимум — 1000 мест.",
+          max: 9, mult: 5,
+          level: p.storageLevel
+        }
+      ];
 
-      $("#incoming-trades").innerHTML = incoming.length
-        ? incoming.map(trade => `
-            <div class="panel">
-              <p>${escapeHTML(trade.from_nick || trade.from_id)} предлагает:
-                ${escapeHTML(trade.card?.name || trade.card?.rank || "карту")}</p>
-              <div class="row">
-                <button data-action="respond-trade" data-trade="${escapeHTML(trade.id)}" data-accept="true">Принять</button>
-                <button data-action="respond-trade" data-trade="${escapeHTML(trade.id)}" data-accept="false">Отклонить</button>
-              </div>
+      $("#upgrades").innerHTML = items.map(item => {
+        const price = upgradeCost(100, item.mult, item.level);
+        const disabled = item.level >= item.max ||
+          (item.key === "storageLevel" && p.capacity >= 1000);
+
+        return `<div class="panel">
+          <div class="row between">
+            <strong>${item.title}</strong>
+            <span class="small">Уровень ${item.level}/${item.max}</span>
+          </div>
+          <p class="small">${item.desc}</p>
+          <div class="row between">
+            <span class="price">${price.toLocaleString()} монет</span>
+            <button data-action="buy-upgrade" data-key="${item.key}" ${disabled ? "disabled" : ""}>
+              Улучшить
+            </button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    function renderCollection() {
+      const elapsed = now() - game.player.lastCollect;
+      const duration = collectMs();
+      const remaining = Math.max(0, duration - elapsed);
+      const ready = remaining === 0;
+      const minutes = Math.floor(remaining / 60000);
+          const seconds = Math.floor((remaining % 60000) / 1000);
+      const room = game.player.capacity - game.cards.length;
+
+      $("#collect-info").textContent = ready
+        ? `Готово к сбору: ${Math.min(collectAmount(), room)} карта(ы).`
+        : `Следующий сбор через ${minutes} мин. ${seconds} сек.`;
+
+      $("#collect-button").disabled = !ready || room <= 0;
+      $("#collect-button").textContent = room <= 0 ? "Инвентарь заполнен" : "Собрать карты";
+      $("#collect-progress").style.width = `${Math.min(100, elapsed / duration * 100)}%`;
+    }
+
+    function renderMarkets() {
+      const data = shared();
+
+      $("#listings").innerHTML = data.listings.length
+        ? data.listings.map(item => `
+            <div class="card" style="--rank-color:${RANKS[rankIndex(item.card.rank)]?.color || "#fff"}">
+              <span class="rank">${escapeHtml(item.card.rank)}</span>
+              <strong>Карта игрока</strong>
+              <span class="small">Сила: ${item.card.power}</span>
+              <span class="small">Продавец: ${escapeHtml(item.sellerNick)}</span>
+              <span class="price">${Number(item.price).toLocaleString()} монет</span>
+              <button data-action="buy-listing" data-id="${item.id}">Купить</button>
             </div>
           `).join("")
+        : '<p class="muted">Объявлений пока нет.</p>';
+
+      const incoming = data.trades.filter(t => t.targetId === String(game.player.id) && t.status === "ожидает");
+      const outgoing = data.trades.filter(t => t.senderId === String(game.player.id));
+
+      $("#incoming-trades").innerHTML = incoming.length
+        ? incoming.map(t => `<div class="panel">
+            <p>Игрок ${escapeHtml(t.senderNick)} предлагает карту ${escapeHtml(t.offerCard.rank)}
+            и хочет карту с ID <code>${escapeHtml(t.wantedCardId)}</code>.</p>
+            <div class="row">
+              <button data-action="accept-trade" data-id="${t.id}">Принять</button>
+              <button data-action="reject-trade" data-id="${t.id}">Отклонить</button>
+            </div>
+          </div>`).join("")
         : '<p class="muted">Входящих предложений нет.</p>';
 
       $("#outgoing-trades").innerHTML = outgoing.length
-        ? outgoing.map(trade => `
-            <p>${escapeHTML(trade.to_nick || trade.to_id)} ·
-              ${escapeHTML(trade.card?.name || trade.card?.rank || "карта")} ·
-              ${escapeHTML(trade.status || "ожидает ответа")}</p>
-          `).join("")
+        ? outgoing.map(t => `<p>${escapeHtml(t.targetId)} · ${escapeHtml(t.status)}</p>`).join("")
         : '<p class="muted">Исходящих предложений нет.</p>';
     }
 
     function renderProfile() {
-      const player = state.player;
+      const p = game.player;
       $("#profile-details").innerHTML = `
-        <p><strong>Ник:</strong> ${escapeHTML(player.nick || "Игрок")}</p>
-        <p><strong>Личный ID:</strong> ${escapeHTML(player.id)}</p>
-        <p><strong>Монеты:</strong> ${Number(player.coins || 0).toLocaleString()}</p>
-        <p><strong>Победы:</strong> ${Number(player.wins || 0).toLocaleString()}</p>
-        <p><strong>Карт:</strong> ${(state.cards || []).length}</p>
-        <p><strong>Доход:</strong> ${Number(player.income_per_hour || 0).toLocaleString()} монет/час</p>
-      `;
+        <p><strong>Ник:</strong> ${escapeHtml(p.nick)}</p>
+        <p><strong>Личный ID:</strong> <code>${escapeHtml(p.id)}</code></p>
+        <p><strong>Монеты:</strong> ${Math.floor(p.coins).toLocaleString()}</p>
+        <p><strong>Победы:</strong> ${p.wins}</p>
+        <p><strong>Карт:</strong> ${game.cards.length}</p>
+        <p><strong>Хранилище:</strong> ${game.cards.length} / ${p.capacity}</p>
+        <p><strong>Доход:</strong> ${getIncomePerHour().toLocaleString()} монет/час</p>`;
     }
 
-    function renderLeaderboard() {
-      const entries = state.leaderboards?.[activeRating] || [];
-            const labels = { coins: "монет", wins: "побед", cards: "карт" };
+    function renderRating() {
+      const value = ratingType === "wins"
+        ? game.player.wins
+        : ratingType === "coins"
+          ? Math.floor(game.player.coins)
+          : game.cards.length;
 
-      $("#leaderboard").innerHTML = entries.length
-        ? entries.map((entry, index) => `
-            <div class="panel row">
-              <strong>${index + 1}.</strong>
-              ${entry.avatar_url
-                ? `<img class="avatar" src="${escapeHTML(entry.avatar_url)}" alt="">`
-                : ""}
-              <span>${escapeHTML(entry.nick || entry.id)}</span>
-              <span class="price">${Number(entry.value || 0).toLocaleString()} ${labels[activeRating]}</span>
-            </div>
-          `).join("")
-        : '<p class="muted">Рейтинг пока недоступен.</p>';
+      const label = { wins: "побед", coins: "монет", cards: "карт" }[ratingType];
+
+      $("#leaderboard").innerHTML = `
+        <div class="panel row">
+          <strong>1.</strong>
+          <span>${escapeHtml(game.player.nick)} (вы)</span>
+          <span class="price">${Number(value).toLocaleString()} ${label}</span>
+        </div>`;
     }
 
-    $("#navigation").addEventListener("click", event => {
+    $("#tabs").addEventListener("click", event => {
       const button = event.target.closest("[data-tab]");
       if (!button) return;
 
-      document.querySelectorAll("#navigation button").forEach(item =>
-        item.classList.toggle("active", item === button)
+      document.querySelectorAll("#tabs button").forEach(b =>
+        b.classList.toggle("active", b === button)
       );
-      document.querySelectorAll("main section").forEach(section =>
-        section.classList.toggle("active", section.id === button.dataset.tab)
+      document.querySelectorAll("main section").forEach(s =>
+        s.classList.toggle("active", s.id === button.dataset.tab)
       );
     });
 
     document.querySelectorAll(".market-tab").forEach(button => {
       button.addEventListener("click", () => {
-        document.querySelectorAll(".market-tab").forEach(item =>
-          item.classList.toggle("active", item === button)
+               document.querySelectorAll(".market-tab").forEach(b =>
+          b.classList.toggle("active", b === button)
         );
-        document.querySelectorAll(".market-view").forEach(view => {
-          view.hidden = view.id !== `${button.dataset.market}-market`;
+        document.querySelectorAll(".market-panel").forEach(panel => {
+          panel.hidden = panel.id !== `${button.dataset.market}-market`;
         });
       });
     });
 
     document.querySelectorAll(".rating-tab").forEach(button => {
       button.addEventListener("click", () => {
-        activeRating = button.dataset.rating;
-        document.querySelectorAll(".rating-tab").forEach(item =>
-          item.classList.toggle("active", item === button)
+        ratingType = button.dataset.rating;
+        document.querySelectorAll(".rating-tab").forEach(b =>
+          b.classList.toggle("active", b === button)
         );
-        renderLeaderboard();
+        renderRating();
       });
+    });
+
+    $("#collect-button").addEventListener("click", () => {
+      const duration = collectMs();
+      if (now() - game.player.lastCollect < duration) {
+        notify("Сбор ещё не готов.");
+        return;
+      }
+
+      let added = 0;
+      for (let i = 0; i < collectAmount(); i++) {
+        if (!addCard(makeCard(0))) break;
+        added++;
+      }
+
+      if (added) {
+        game.player.lastCollect = now();
+        save();
+        render();
+        notify(`Собрано карт: ${added}.`);
+      }
     });
 
     document.addEventListener("click", event => {
@@ -722,94 +802,186 @@
       if (!button) return;
 
       const action = button.dataset.action;
+      const id = button.dataset.id;
 
-      if (action === "open-pack") {
-        performAction("open_pack", { pack: button.dataset.pack });
+      if (action === "pack") {
+        const pack = PACKS.find(p => p.id === id);
+        if (!pack) return;
+        if (game.player.coins < pack.price) return notify("Недостаточно монет.");
+        if (game.cards.length >= game.player.capacity) return notify("Инвентарь заполнен.");
+
+        game.player.coins -= pack.price;
+        const rank = weightedRank(pack.odds);
+        addCard(makeCard(rank));
+        render();
+        notify(`В наборе выпала карта: ${RANKS[rank].name}!`);
       }
 
-      if (action === "sell-local" && confirm("Продать карту системе?")) {
-        performAction("sell_local", { card_id: button.dataset.card });
+      if (action === "sell-local") {
+        const card = game.cards.find(c => c.id === id);
+        if (!card) return;
+        game.player.coins += RANKS[rankIndex(card.rank)].sell;
+        game.cards = game.cards.filter(c => c.id !== id);
+        render();
+        notify("Карта продана системе.");
       }
 
-      if (action === "buy-listing" && confirm("Купить эту карту?")) {
-        performAction("buy_listing", { listing_id: button.dataset.listing });
+      if (action === "buy-upgrade") {
+        const key = button.dataset.key;
+        const settings = {
+          collectLevel: { mult: 2, max: 50 },
+          amountLevel: { mult: 3, max: 50 },
+          storageLevel: { mult: 5, max: 9 }
+        }[key];
+
+        if (!settings || game.player[key] >= settings.max) return;
+        const cost = upgradeCost(100, settings.mult, game.player[key]);
+        if (game.player.coins < cost) return notify("Недостаточно монет.");
+
+        game.player.coins -= cost;
+        game.player[key]++;
+
+        if (key === "storageLevel") {
+          game.player.capacity = Math.min(1000, 100 + game.player.storageLevel * 100);
+        }
+
+        render();
+        notify("Улучшение куплено!");
       }
 
-      if (action === "upgrade") {
-        const wheel = $("#wheel");
-        wheel.classList.remove("spinning");
-        void wheel.offsetWidth;
-        wheel.classList.add("spinning");
+      if (action === "upgrade-card") {
+        const card = game.cards.find(c => c.id === id);
+        if (!card) return;
 
-        setTimeout(() => {
-          performAction("upgrade_card", { card_id: button.dataset.card });
-        }, 1500);
+        const current = rankIndex(card.rank);
+        if (current < 0 || current >= RANKS.length - 1) {
+          return notify("Секретную карту улучшить нельзя.");
+        }
+
+        const chance = (current + 1) * 10;
+        if (Math.random() * 100 < chance) {
+          card.rank = RANKS[current + 1].name;
+          card.power = weightedPower(current + 1);
+          notify(`Успех! Карта стала ${card.rank}.`);
+        } else {
+          notify("Не повезло — карта не улучшилась.");
+        }
+        render();
       }
 
-      if (action === "respond-trade") {
-        performAction("respond_trade", {
-          trade_id: button.dataset.trade,
-          accept: button.dataset.accept === "true"
-        });
+      if (action === "buy-listing") {
+        const data = shared();
+        const listing = data.listings.find(x => x.id === id);
+        if (!listing) return notify("Объявление уже недоступно.");
+        if (listing.sellerId === String(game.player.id)) return notify("Нельзя купить свою карту.");
+        if (game.player.coins < listing.price) return notify("Недостаточно монет.");
+        if (game.cards.length >= game.player.capacity) return notify("Инвентарь заполнен.");
+            // В браузерном прототипе покупка удаляет объявление.
+        // Зачисление монет продавцу требует серверной реализации.
+        game.player.coins -= listing.price;
+        addCard(listing.card);
+        data.listings = data.listings.filter(x => x.id !== id);
+        saveShared(data);
+        render();
+        notify("Карта куплена. В прототипе оплата продавцу не перечисляется.");
+      }
+
+      if (action === "accept-trade" || action === "reject-trade") {
+        const data = shared();
+        const trade = data.trades.find(t => t.id === id && t.targetId === String(game.player.id));
+        if (!trade) return notify("Предложение не найдено.");
+
+        if (action === "reject-trade") {
+          trade.status = "отклонено";
+        } else {
+          const wanted = game.cards.find(c => c.id === trade.wantedCardId);
+          if (!wanted) return notify("У вас нет запрошенной карты.");
+          if (game.cards.length >= game.player.capacity) return notify("Инвентарь заполнен.");
+
+          game.cards = game.cards.filter(c => c.id !== wanted.id);
+          addCard(trade.offerCard);
+          trade.status = "принято";
+        }
+
+        saveShared(data);
+        render();
       }
     });
 
     $("#list-form").addEventListener("submit", event => {
       event.preventDefault();
 
+      const cardId = $("#list-card").value;
       const price = Number($("#list-price").value);
+      const card = game.cards.find(c => c.id === cardId);
+
+      if (!card) return notify("Выбери карту.");
       if (!Number.isSafeInteger(price) || price < 1 || price > 9999999999) {
-        notify("Цена должна быть от 1 до 9 999 999 999 монет.");
-        return;
+        return notify("Укажи цену от 1 до 9 999 999 999.");
       }
 
-      performAction("list_card", {
-        card_id: $("#list-card").value,
-        price
+      game.cards = game.cards.filter(c => c.id !== cardId);
+      const data = shared();
+      data.listings.push({
+        id: newId(),
+        card,
+        price,
+        sellerId: String(game.player.id),
+        sellerNick: game.player.nick
       });
-      $("#list-price").value = "";
+      saveShared(data);
+      event.target.reset();
+      render();
+      notify("Карта выставлена на маркет.");
     });
 
     $("#trade-form").addEventListener("submit", event => {
       event.preventDefault();
 
-      performAction("create_trade", {
-        target_id: $("#target-id").value.trim(),
-        card_id: $("#trade-card").value
+      const targetId = $("#target-id").value.trim();
+      const cardId = $("#offer-card").value;
+      const wantedCardId = $("#wanted-card").value.trim();
+      const card = game.cards.find(c => c.id === cardId);
+
+      if (!targetId || targetId === String(game.player.id)) {
+        return notify("Укажи ID другого игрока.");
+      }
+      if (!card) return notify("Выбери свою карту.");
+
+      game.cards = game.cards.filter(c => c.id !== cardId);
+      const data = shared();
+      data.trades.push({
+        id: newId(),
+        senderId: String(game.player.id),
+        senderNick: game.player.nick,
+        targetId,
+        wantedCardId,
+        offerCard: card,
+        status: "ожидает"
       });
-      $("#target-id").value = "";
+      saveShared(data);
+      render();
+      notify("Предложение обмена отправлено.");
     });
 
-    async function start() {
-      const tg = window.Telegram?.WebApp;
-      tg?.ready();
-      tg?.expand();
+    // Восстановление коллекции, дохода и таймера на экране.
+    setInterval(render, 1000);
 
-      if (!tg?.initData) {
-        notify("Открой игру через Telegram Mini App.");
-        return;
-      }
+    const tg = window.Telegram?.WebApp;
+    tg?.ready();
+    tg?.expand();
 
-      try {
-        const login = await api("/api/telegram-login", {
-          method: "POST",          body: JSON.stringify({ initData: tg.initData })
-        });
-
-        sessionToken = login.token;
-        state = login.state;
-
-        if (!state) {
-          const result = await api("/api/state");
-          state = result.state;
-        }
-
-        render();
-      } catch (error) {
-        notify("Не удалось войти: " + error.message);
-      }
+    // В Mini App берём ник и аватар из Telegram для отображения.
+    // Подлинность Telegram ID для настоящей игры сервер должен проверять по initData.
+    const tgUser = tg?.initDataUnsafe?.user;
+    if (tgUser && game.player.id.startsWith("local-")) {
+      game.player.id = String(tgUser.id);
+      game.player.nick = tgUser.first_name || game.player.nick;
+      game.player.avatar = tgUser.photo_url || game.player.avatar;
+      save();
     }
 
-    start();
+    render();
   </script>
 </body>
 </html>
