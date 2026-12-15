@@ -2,92 +2,205 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Карточный маркет</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#071a20">
+  <title>Cards Pixel — Новогодний сезон</title>
 
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
     :root {
       color-scheme: dark;
-      --bg: #10131c;
-      --panel: #1a2030;
-      --muted: #9ba6bd;
+      --bg: #071a20;
+      --panel: rgba(13, 40, 43, .9);
+      --panel-light: rgba(20, 57, 57, .94);
+      --border: rgba(180, 228, 209, .2);
+      --text: #f3fff8;
+      --muted: #b5cec4;
+      --green: #48d597;
+      --red: #ff6b68;
+      --gold: #ffd978;
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      background: var(--bg);
-      color: #f4f6ff;
-      font: 15px system-ui, sans-serif;
+      min-height: 100vh;
+      color: var(--text);
+      font: 15px system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(ellipse at 50% -15%, #236256 0, transparent 45%),
+        linear-gradient(180deg, #102f35 0%, #091e26 48%, #07141d 100%);
+    }
+
+    #snow {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .lights {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 9;
+      width: 100%;
+      height: 12px;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        90deg,
+        transparent 0 25px,
+        rgba(255, 255, 255, .12) 26px 28px,
+        transparent 29px 52px
+      );
+    }
+
+    .lights::after {
+      content: "";
+      position: absolute;
+      top: 5px;
+      left: 0;
+      width: 100%;
+      height: 9px;
+      background: repeating-linear-gradient(
+        90deg,
+        #ff5858 0 6px,
+        transparent 6px 42px,
+        #ffe47b 42px 48px,
+        transparent 48px 84px,
+        #54e3a0 84px 90px,
+        transparent 90px 126px,
+        #79baff 126px 132px,
+        transparent 132px 168px
+      );
+      filter: drop-shadow(0 0 5px currentColor);
+      animation: twinkle 1.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle {
+      from { opacity: .65; }
+      to { opacity: 1; }
     }
 
     header {
       position: sticky;
       top: 0;
-      z-index: 2;
-      padding: 14px;
-      background: #141927;
-      border-bottom: 1px solid #2a3247;
+      z-index: 5;
+      padding: 18px 14px 12px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(7, 26, 32, .9);
+      backdrop-filter: blur(12px);
     }
 
-    h1 { margin: 0 0 6px; font-size: 20px; }
-    h3 { margin-top: 0; }
-    .muted { color: var(--muted); font-size: 13px; }
+    h1 { margin: 0; font-size: 20px; }
+    h2 { margin: 0 0 12px; font-size: 18px; }
+    h3 { margin: 0 0 8px; font-size: 16px; }
+    p { line-height: 1.45; }
+    .muted, .small { color: var(--muted); }
+    .small { font-size: 12px; }
+
+    .profile-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
+      object-fit: cover;
+      border-radius: 50%;
+      border: 2px solid #93eac1;
+      background: #1a3b3d;
+    }
+
+    #player-summary {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 13px;
+    }
 
     nav {
+      position: sticky;
+      top: 75px;
+      z-index: 4;
       display: flex;
-      flex-direction: column;
       gap: 7px;
-      padding: 12px;
+      padding: 10px;
+      overflow-x: auto;
+      background: rgba(7, 26, 32, .87);
+      backdrop-filter: blur(10px);
     }
 
     button, input, select {
-      border: 1px solid #35405b;
-      border-radius: 10px;
-      padding: 11px;
-      color: #fff;
-      background: #222a3c;
+      min-height: 40px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      color: var(--text);
+      background: #17383a;
       font: inherit;
     }
 
-    button { cursor: pointer; }
-    button:hover { background: #303c58; }
-    button:disabled { opacity: .45; cursor: not-allowed; }
+    button {
+      cursor: pointer;
+      transition: transform .15s, background .15s;
+    }
 
-    nav button { text-align: left; }
-    nav button.active { background: #344c91; }
+    button:hover { background: #20524a; }
+    button:active { transform: scale(.97); }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    nav button, .row button { white-space: nowrap; }
 
-    main { padding: 0 12px 24px; }
-    section { display: none; }
+    nav button.active,
+    .market-tab.active,
+    .rating-tab.active {
+      border-color: #70e2ac;
+      background: #24664f;
+      box-shadow: 0 0 14px rgba(72, 213, 151, .2);
+    }
+
+    input::placeholder { color: #9bb5ab; }
+
+    main {
+      position: relative;
+      z-index: 1;
+      max-width: 900px;
+      margin: auto;
+      padding: 0 10px 30px;
+    }    section { display: none; }
     section.active { display: block; }
 
     .panel {
-      background: var(--panel);
-      border: 1px solid #2a3247;
-      border-radius: 14px;
+      margin-bottom: 10px;
       padding: 14px;
-      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--panel);
+      box-shadow: 0 8px 26px rgba(0, 0, 0, .16);
+      backdrop-filter: blur(8px);
     }
 
     .row {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       flex-wrap: wrap;
     }
+
+    .row.between { justify-content: space-between; }
 
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
-      gap: 12px;
+      gap: 10px;
     }
 
-    /* Карты квадратные: 1 × 1 */
     .card {
       aspect-ratio: 1 / 1;
       min-width: 0;
@@ -95,435 +208,608 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      border: 2px solid var(--rank-color);
-      border-radius: 14px;
-      background:
-        radial-gradient(
-          circle at 80% 10%,
-          color-mix(in srgb, var(--rank-color), transparent 75%),
-          transparent 55%
-        ),
-        #20283a;
-      box-shadow: 0 0 14px color-mix(in srgb, var(--rank-color), transparent 65%);
       overflow: hidden;
+      border: 2px solid var(--rank-color);
+      border-radius: 15px;
+      background:
+        radial-gradient(circle at 80% 10%,
+          color-mix(in srgb, var(--rank-color), transparent 74%),
+          transparent 58%),
+        #122c31;
+      box-shadow: 0 0 13px color-mix(in srgb, var(--rank-color), transparent 67%);
     }
 
-    .card strong { overflow-wrap: anywhere; }
-    .rank { color: var(--rank-color); font-weight: 700; }
-    .price { color: #ffd76a; }
-    .card button { padding: 7px; font-size: 12px; }
-    .small, .empty { color: var(--muted); font-size: 12px; }
+    .card.secret {
+      color: #fff;
+      background:
+        radial-gradient(circle at 80% 10%, #373737, transparent 60%),
+        #080b0c;
+    }
 
-    @media (min-width: 700px) {
-      body { max-width: 900px; margin: auto; }
-      nav { flex-direction: row; }
-      nav button { flex: 1; text-align: center; }
+    .rank { color: var(--rank-color); font-weight: 750; }
+    .card strong { overflow-wrap: anywhere; }
+    .price { color: var(--gold); font-weight: 750; }
+    .card button { min-height: 34px; padding: 6px; font-size: 12px; }
+
+    .status {
+      position: relative;
+      z-index: 2;
+      min-height: 22px;
+      padding: 0 12px;
+      color: var(--gold);
+    }
+
+    .market-view[hidden] { display: none; }
+
+    .wheel {
+      display: none;
+      width: 100px;
+      height: 100px;
+      margin: 14px auto;
+      border: 8px solid #ffe47b;
+      border-radius: 50%;
+      background: conic-gradient(
+        #4b9cff 0 45deg, #bd77ff 45deg 90deg,
+        #36d878 90deg 135deg, #ffbd38 135deg 180deg,
+        #4b9cff 180deg 225deg, #bd77ff 225deg 270deg,
+        #36d878 270deg 315deg, #ffbd38 315deg
+      );
+    }
+
+    .wheel.spinning {
+      display: block;
+      animation: spin 1.5s ease-out;
+    }
+
+    @keyframes spin { to { transform: rotate(1080deg); } }
+
+    @media (max-width: 480px) {
+      .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .row > input, .row > select { flex: 1 1 130px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
     }
   </style>
 </head>
 
 <body>
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <div class="lights" aria-hidden="true"></div>
+
   <header>
-    <h1>Карточный маркет</h1>
-    <div id="playerInfo" class="muted">Загрузка профиля…</div>
+    <div class="profile-line">
+      <img id="avatar" class="avatar" alt="Аватар игрока">
+      <div>
+        <h1>🎄 Cards Pixel</h1>
+        <div id="player-summary">Подключение к игре…</div>
+      </div>
+    </div>
   </header>
 
-  <nav id="nav">
-    <button class="active" data-tab="shop">Магазин</button>
-    <button data-tab="local">Локальный</button>
-    <button data-tab="global">Глобальный</button>
-    <button data-tab="trade">Обмен</button>
-    <button data-tab="rating">Топ игроков</button>
+  <nav id="navigation">
+    <button class="active" data-tab="shop">🎁 Магазин</button>
+    <button data-tab="inventory">🃏 Мои карты</button>
+    <button data-tab="profile">👤 Профиль</button>
+    <button data-tab="rating">🏆 Топ игроков</button>
   </nav>
+
+  <div id="status" class="status"></div>
 
   <main>
     <section id="shop" class="active">
       <div class="panel">
+        <div class="row between">
+          <strong>🪙 Баланс</strong>
+          <span id="balance">—</span>
+        </div>
+        <div class="small">Доход: <span id="income">—</span> монет в час</div>
+      </div>
+
+      <div class="panel">
+        <h2>🎁 Наборы карт</h2>
+        <div id="packs"></div>
+      </div>
+
+      <div class="panel">
+        <h2>🛒 Маркеты и обмен</h2>
         <div class="row">
-          <strong>Баланс</strong>
-          <span id="coins"></span>
+          <button class="market-tab active" data-market="local">Локальный</button>
+          <button class="market-tab" data-market="global">Глобальный</button>
+          <button class="market-tab" data-market="trade">Обмен</button>
         </div>
       </div>
 
-      <div id="packs"></div>
+      <div id="local-market" class="market-view">        <div class="panel">
+          <h3>Продажа системе</h3>
+          <p class="small">В локальном маркете можно только продавать карты.</p>
+          <div id="local-cards" class="grid"></div>
+        </div>
+      </div>
 
-      <div class="panel">
-        <h3>Мои карты</h3>
-        <div id="inventory" class="grid"></div>
+      <div id="global-market" class="market-view" hidden>
+        <div class="panel">
+          <h3>Выставить карту на продажу</h3>
+          <form id="list-form" class="row">
+            <select id="list-card" required aria-label="Выберите карту"></select>
+            <input id="list-price" type="number" min="1" max="9999999999"
+                   placeholder="Цена в монетах" required>
+            <button type="submit">Выставить</button>
+          </form>
+          <p class="small">Цена: от 1 до 9 999 999 999 монет.</p>
+        </div>
+        <div class="panel">
+          <h3>Объявления игроков</h3>
+          <div id="listings" class="grid"></div>
+        </div>
+      </div>
+
+      <div id="trade-market" class="market-view" hidden>
+        <div class="panel">
+          <h3>Предложить обмен</h3>
+          <form id="trade-form" class="row">
+            <input id="target-id" placeholder="ID игрока" required>
+            <select id="trade-card" required aria-label="Карта для обмена"></select>
+            <button type="submit">Отправить</button>
+          </form>
+        </div>
+        <div class="panel">
+          <h3>Входящие предложения</h3>
+          <div id="incoming-trades"></div>
+        </div>
+        <div class="panel">
+          <h3>Мои предложения</h3>
+          <div id="outgoing-trades"></div>
+        </div>
       </div>
     </section>
 
-    <section id="local">
+    <section id="inventory">
       <div class="panel">
-        <h3>Локальный маркет</h3>
-        <p class="muted">Покупка карт за фиксированную цену.</p>
-        <div id="localMarket" class="grid"></div>
+        <h2>🃏 Мои карты</h2>
+        <div id="cards" class="grid"></div>
       </div>
-    </section>
-
-    <section id="global">
       <div class="panel">
-        <h3>Глобальный маркет</h3>
-        <p class="muted">
-                    Цена объявления: от 1 до 9 999 999 999 монет.
-          Для общего маркета между игроками потребуется серверная база объявлений.
+        <h2>🎡 Колесо фортуны</h2>
+        <p class="small">
+          Шанс улучшения: обычная — 10%, необычная — 20%, редкая — 30%,
+          эпическая — 40%, легендарная — 50%, мифическая — 60%,
+          секретная — 70%.
         </p>
-        <div class="row">
-          <select id="sellCard" aria-label="Карта для продажи"></select>
-          <input
-            id="sellPrice"
-            type="number"
-            min="1"
-            max="9999999999"
-            placeholder="Цена"
-            aria-label="Цена карты"
-          >
-          <button id="listCard">Выставить карту</button>
-        </div>
-      </div>
-
-      <div class="panel">
-        <h3>Объявления</h3>
-        <div id="listings" class="grid"></div>
+        <div id="wheel" class="wheel"></div>
+        <div id="upgrade-cards" class="grid"></div>
       </div>
     </section>
 
-    <section id="trade">
+    <section id="profile">
       <div class="panel">
-        <h3>Обмен между игроками</h3>
-        <p class="muted">
-          Интерфейс обмена показан здесь. Для реального обмена между разными
-          игроками нужна серверная логика.
-        </p>
-        <div class="row">
-          <span>Ваш ID: <strong id="myId"></strong></span>
-          <button id="copyId">Скопировать ID</button>
-        </div>
-        <p class="small">Победы: <span id="wins"></span></p>
+        <h2>👤 Личный кабинет</h2>
+        <div id="profile-details"></div>
       </div>
     </section>
 
     <section id="rating">
       <div class="panel">
-        <h3>Топ игроков по монетам</h3>
-        <div id="leaderboard">Загрузка рейтинга…</div>
+        <h2>🏆 Рейтинг игроков</h2>
+        <div class="row">
+          <button class="rating-tab active" data-rating="coins">По монетам</button>
+          <button class="rating-tab" data-rating="wins">По победам</button>
+          <button class="rating-tab" data-rating="cards">По картам</button>
+        </div>
+        <div id="leaderboard"></div>
       </div>
     </section>
   </main>
 
   <script>
-    // Укажи данные проекта Supabase.
-    const SUPABASE_URL = "https://YOUR_PROJECT.supabase.co";
-    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+    // Новогодний снег: анимируется на canvas и не блокирует нажатия.
+    (() => {
+      const canvas = document.getElementById("snow");
+      const ctx = canvas.getContext("2d");
+      const flakes = [];
+      let width = 0;
+      let height = 0;
+      let animationId;
 
-    const supabaseClient = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_ANON_KEY
-    );
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const ranks = {
-      "Обычная":     { color: "#ffffff", localPrice: 5 },
-      "Необычная":   { color: "#36d878", localPrice: 15 },
-      "Редкая":      { color: "#4b9cff", localPrice: 30 },
-      "Эпическая":   { color: "#b36bff", localPrice: 90 },
-      "Легендарная": { color: "#ffe24a", localPrice: 180 },
-      "Мифическая":  { color: "#ffbd38", localPrice: 360 },
+        const count = Math.min(100, Math.floor(width / 7));
+        flakes.length = 0;
+
+        for (let i = 0; i < count; i++) {
+          flakes.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            r: Math.random() * 2.2 + .6,
+            speed: Math.random() * 1.1 + .35,
+            drift: Math.random() * .7 - .35,
+            opacity: Math.random() * .6 + .25
+          });
+        }
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, width, height);
+
+        for (const flake of flakes) {
+          ctx.beginPath();
+          ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(239, 255, 255, ${flake.opacity})`;
+          ctx.fill();
+
+          flake.y += flake.speed;
+                    flake.x += flake.drift + Math.sin(flake.y / 35) * .25;
+
+          if (flake.y > height + 5) {
+            flake.y = -5;
+            flake.x = Math.random() * width;
+          }
+          if (flake.x < -5) flake.x = width + 5;
+          if (flake.x > width + 5) flake.x = -5;
+        }
+
+        animationId = requestAnimationFrame(draw);
+      }
+
+      resize();
+      draw();
+      window.addEventListener("resize", resize);
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) cancelAnimationFrame(animationId);
+        else draw();
+      });
+    })();
+
+    const RANKS = {
+      "Обычная":     { color: "#ffffff", localPrice: 40 },
+      "Необычная":   { color: "#36d878", localPrice: 80 },
+      "Редкая":      { color: "#4b9cff", localPrice: 160 },
+      "Эпическая":   { color: "#bd77ff", localPrice: 320 },
+      "Легендарная": { color: "#ffe24a", localPrice: 640 },
+      "Мифическая":  { color: "#ffbd38", localPrice: 1000 },
       "Секретная":   { color: "#777777", localPrice: 1488 }
     };
 
-    const packs = [
+    const PACKS = [
       {
+        id: "ordinary",
         name: "Обычный набор",
-        price: 20,
-        odds: [
-          ["Обычная", 90],
-          ["Необычная", 7],
-          ["Редкая", 2],
-          ["Эпическая", 0.99],
-          ["Легендарная", 0.01]
-        ]
+        price: 50,
+        odds: "Обычные 90% · Необычные 7% · Редкие 2% · Эпические 0,99% · Легендарные 0,01%"
       },
       {
+        id: "rare",
         name: "Редкий набор",
-        price: 100,
-        odds: [
-          ["Редкая", 70],
-          ["Эпическая", 20],
-          ["Легендарная", 5],
-          ["Мифическая", 4],
-          ["Секретная", 1]
-        ]
+        price: 500,
+        odds: "Редкие 70% · Эпические 20% · Легендарные 5% · Мифические 4% · Секретные 1%"
       }
     ];
 
-    function freshPlayer() {
-      return {
-        id: "P-" + crypto.randomUUID().slice(0, 8).toUpperCase(),
-        name: "Игрок",
-        coins: 500,
-        wins: 0,
-        cards: [],
-        listings: []
-      };
-    }
+    let sessionToken = "";
+    let state = null;
+    let activeRating = "coins";
 
-    let player = freshPlayer();
-    let leaderboardPlayers = [];
+    const $ = selector => document.querySelector(selector);
 
     function escapeHTML(value) {
-      return String(value).replace(/[&<>"']/g, char => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
       })[char]);
     }
 
-    function loadLocalPlayer() {
-      try {
-        return JSON.parse(localStorage.getItem("cardMarketPlayer")) || freshPlayer();
-      } catch {
-        return freshPlayer();
-      }
+    function notify(message) {
+      $("#status").textContent = message;
+      clearTimeout(notify.timer);
+      notify.timer = setTimeout(() => $("#status").textContent = "", 4500);
     }
 
-    async function loginWithTelegram() {
-      const initData = window.Telegram?.WebApp?.initData;
-
-      if (!initData) {
-        throw new Error("Приложение открыто не внутри Telegram");
-      }
-
-      window.Telegram.WebApp.ready();
-
-      const response = await fetch("/api/telegram-login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ initData })
+    async function api(path, options = {}) {
+      const response = await fetch(path, {
+        ...options,
+        headers: {
+          "Content-Type": "application/json",
+          ...(sessionToken ? { "Authorization": `Bearer ${sessionToken}` } : {}),
+          ...(options.headers || {})
+        }
       });
 
-      if (!response.ok) {
-        throw new Error(`Ошибка входа: ${response.status}`);
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || `Ошибка сервера: ${response.status}`);
+      return result;
+    }
+
+    async function performAction(action, payload = {}) {
+      try {
+        const result = await api("/api/action", {
+          method: "POST",
+          body: JSON.stringify({ action, ...payload })
+        });
+
+        if (result.state) {
+          state = result.state;
+          render();
+        }
+
+        notify(result.message || "Готово");
+      } catch (error) {
+        notify(error.message);
       }
-
-      const serverPlayer = await response.json();
-
-      return {
-        ...freshPlayer(),
-        ...serverPlayer,
-        cards: Array.isArray(serverPlayer.cards) ? serverPlayer.cards : [],
-        listings: []
-      };
     }
 
-    async function loadCoinsLeaderboard() {
-            const { data, error } = await supabaseClient
-        .from("players")
-        .select("id, name, coins, wins")
-        .order("coins", { ascending: false })
-        .limit(10);
-
-      if (error) {
-        console.error("Не удалось загрузить рейтинг:", error);
-        leaderboardPlayers = [];
-        return;
-      }
-
-      leaderboardPlayers = data ?? [];
-    }
-
-    function save() {
-      // Это локальное сохранение прототипа, не запись изменений в базу данных.
-      localStorage.setItem("cardMarketPlayer", JSON.stringify(player));
-      render();
-    }
-
-    function rollRank(odds) {
-      const roll = Math.random() * 100;
-      let total = 0;
-
-      for (const [rank, chance] of odds) {
-        total += chance;
-        if (roll < total) return rank;
-      }
-
-      return odds[odds.length - 1][0];
-    }
-
-    function newCard(rank) {
-      return {
-        id: crypto.randomUUID(),
-        name: rank + " карта",
-        rank
-      };
-    }
-
-    function cardHTML(card, action = "") {
-      const color = ranks[card.rank]?.color || "#ffffff";
+    function cardHTML(card, buttons = "") {
+      const rank = RANKS[card.rank] || { color: "#fff" };
+      const secret = card.rank === "Секретная" ? "secret" : "";
 
       return `
-        <div class="card" style="--rank-color:${color}">
+        <div class="card ${secret}" style="--rank-color:${rank.color}">
           <span class="rank">${escapeHTML(card.rank)}</span>
-          <strong>${escapeHTML(card.name)}</strong>
-          ${action}
+          <strong>${escapeHTML(card.name || card.rank + " карта")}</strong>
+          <span class="small">Мощность: ${Number(card.power) || 0}</span>
+          ${buttons}
         </div>`;
     }
 
-    function buyPack(index) {
-      const pack = packs[index];
-
-      if (player.coins < pack.price) {
-        alert("Недостаточно монет.");
-        return;
-      }
-
-      player.coins -= pack.price;
-      const rank = rollRank(pack.odds);
-      player.cards.push(newCard(rank));
-      save();
-      alert("Вам выпала карта: " + rank + "!");
-    }
-
-    function buyLocal(rank) {
-      const price = ranks[rank].localPrice;
-
-      if (player.coins < price) {
-        alert("Недостаточно монет.");
-        return;
-      }
-
-      player.coins -= price;
-      player.cards.push(newCard(rank));
-      save();
-    }
-
     function render() {
-      document.getElementById("playerInfo").textContent =
-        `Игрок ${player.name || player.id} · ID: ${player.id} · ${player.coins} монет`;
+      if (!state?.player) return;
 
-      document.getElementById("coins").textContent = `${player.coins} монет`;
-      document.getElementById("myId").textContent = player.id;
-      document.getElementById("wins").textContent = player.wins ?? 0;
+      const player = state.player;
+      $("#avatar").src = player.avatar_url || "";
+      $("#player-summary").textContent = `${player.nick || "Игрок"} · ID: ${player.id}`;
+      $("#balance").textContent = `${Number(player.coins || 0).toLocaleString()} монет`;
+      $("#income").textContent = Number(player.income_per_hour || 0).toLocaleString();
 
-      document.getElementById("packs").innerHTML = packs.map((pack, index) => `
+      $("#packs").innerHTML = PACKS.map(pack => `
         <div class="panel">
-          <div class="row">
-            <strong>${escapeHTML(pack.name)}</strong>
+          <div class="row between">
+            <strong>${pack.name}</strong>
             <span class="price">${pack.price} монет</span>
-            <button onclick="buyPack(${index})">Открыть набор</button>
+                        <button data-action="open-pack" data-pack="${pack.id}">Открыть</button>
           </div>
-          <p class="small">
-            ${pack.odds.map(([rank, chance]) =>
-              `${escapeHTML(rank)}: ${chance}%`
-            ).join(" · ")}
-          </p>
+          <p class="small">${pack.odds}</p>
         </div>
       `).join("");
 
-      document.getElementById("inventory").innerHTML = player.cards.length
-        ? player.cards.map(card => cardHTML(card)).join("")
-        : '<div class="empty">Карт пока нет. Купите набор или карту в локальном маркете.</div>';
-
-      document.getElementById("localMarket").innerHTML =
-        Object.entries(ranks).map(([rank, info]) =>
-          cardHTML(
-            { name: rank + " карта", rank },
-            `<span class="price">${info.localPrice} монет</span>
-             <button onclick="buyLocal('${rank}')">Купить</button>`
-          )
-        ).join("");
-
-      const select = document.getElementById("sellCard");
-      const oldValue = select.value;
-
-      select.innerHTML = player.cards.map(card => `
+      const cards = state.cards || [];
+      const options = cards.map(card => `
         <option value="${escapeHTML(card.id)}">
-          ${escapeHTML(card.rank)} — ${escapeHTML(card.name)}
+          ${escapeHTML(card.rank)} · мощность ${Number(card.power) || 0}
         </option>
       `).join("");
 
-      if (oldValue) select.value = oldValue;
-      document.getElementById("listCard").disabled = player.cards.length === 0;
+      $("#list-card").innerHTML = options || '<option value="">Нет карт</option>';
+      $("#trade-card").innerHTML = options || '<option value="">Нет карт</option>';
 
-      document.getElementById("listings").innerHTML = player.listings.length
-        ? player.listings.map(item => cardHTML(
-            item.card,
-            `<span class="price">${Number(item.price).toLocaleString()} монет</span>
-                         <span class="small">Продавец: ${escapeHTML(player.id)}</span>`
-          )).join("")
-        : '<div class="empty">Объявлений пока нет.</div>';
+      $("#local-cards").innerHTML = cards.length
+        ? cards.map(card => {
+            const price = RANKS[card.rank]?.localPrice || 0;
+            return cardHTML(card, `
+              <span class="price">${price} монет</span>
+              <button data-action="sell-local" data-card="${escapeHTML(card.id)}">
+                Продать системе
+              </button>
+            `);
+          }).join("")
+        : '<p class="muted">У вас пока нет карт.</p>';
 
-      document.getElementById("leaderboard").innerHTML =
-        leaderboardPlayers.length
-          ? leaderboardPlayers.map((entry, index) => `
-              <p>
-                ${index + 1}. ${escapeHTML(entry.name || entry.id)}
-                — ${Number(entry.coins) || 0} монет
-              </p>
-            `).join("")
-          : '<p class="muted">Рейтинг пока недоступен.</p>';
+      $("#cards").innerHTML = cards.length
+        ? cards.map(card => cardHTML(card)).join("")
+        : '<p class="muted">У вас пока нет карт.</p>';
+
+      $("#upgrade-cards").innerHTML = cards.length
+        ? cards.map(card => cardHTML(card, `
+            <button data-action="upgrade" data-card="${escapeHTML(card.id)}">
+              Крутить колесо
+            </button>
+          `)).join("")
+        : '<p class="muted">Сначала получите карту.</p>';
+
+      const listings = state.listings || [];
+      $("#listings").innerHTML = listings.length
+        ? listings.map(item => cardHTML(item.card, `
+            <span class="price">${Number(item.price).toLocaleString()} монет</span>
+            <span class="small">Продавец: ${escapeHTML(item.seller_nick || item.seller_id)}</span>
+            <button data-action="buy-listing" data-listing="${escapeHTML(item.id)}">Купить</button>
+          `)).join("")
+        : '<p class="muted">Активных объявлений нет.</p>';
+
+      renderTrades();
+      renderProfile();
+      renderLeaderboard();
     }
 
-    document.getElementById("nav").addEventListener("click", event => {
-      const button = event.target.closest("button[data-tab]");
+    function renderTrades() {
+      const incoming = state.trades?.incoming || [];
+      const outgoing = state.trades?.outgoing || [];
+
+      $("#incoming-trades").innerHTML = incoming.length
+        ? incoming.map(trade => `
+            <div class="panel">
+              <p>${escapeHTML(trade.from_nick || trade.from_id)} предлагает:
+                ${escapeHTML(trade.card?.name || trade.card?.rank || "карту")}</p>
+              <div class="row">
+                <button data-action="respond-trade" data-trade="${escapeHTML(trade.id)}" data-accept="true">Принять</button>
+                <button data-action="respond-trade" data-trade="${escapeHTML(trade.id)}" data-accept="false">Отклонить</button>
+              </div>
+            </div>
+          `).join("")
+        : '<p class="muted">Входящих предложений нет.</p>';
+
+      $("#outgoing-trades").innerHTML = outgoing.length
+        ? outgoing.map(trade => `
+            <p>${escapeHTML(trade.to_nick || trade.to_id)} ·
+              ${escapeHTML(trade.card?.name || trade.card?.rank || "карта")} ·
+              ${escapeHTML(trade.status || "ожидает ответа")}</p>
+          `).join("")
+        : '<p class="muted">Исходящих предложений нет.</p>';
+    }
+
+    function renderProfile() {
+      const player = state.player;
+      $("#profile-details").innerHTML = `
+        <p><strong>Ник:</strong> ${escapeHTML(player.nick || "Игрок")}</p>
+        <p><strong>Личный ID:</strong> ${escapeHTML(player.id)}</p>
+        <p><strong>Монеты:</strong> ${Number(player.coins || 0).toLocaleString()}</p>
+        <p><strong>Победы:</strong> ${Number(player.wins || 0).toLocaleString()}</p>
+        <p><strong>Карт:</strong> ${(state.cards || []).length}</p>
+        <p><strong>Доход:</strong> ${Number(player.income_per_hour || 0).toLocaleString()} монет/час</p>
+      `;
+    }
+
+    function renderLeaderboard() {
+      const entries = state.leaderboards?.[activeRating] || [];
+            const labels = { coins: "монет", wins: "побед", cards: "карт" };
+
+      $("#leaderboard").innerHTML = entries.length
+        ? entries.map((entry, index) => `
+            <div class="panel row">
+              <strong>${index + 1}.</strong>
+              ${entry.avatar_url
+                ? `<img class="avatar" src="${escapeHTML(entry.avatar_url)}" alt="">`
+                : ""}
+              <span>${escapeHTML(entry.nick || entry.id)}</span>
+              <span class="price">${Number(entry.value || 0).toLocaleString()} ${labels[activeRating]}</span>
+            </div>
+          `).join("")
+        : '<p class="muted">Рейтинг пока недоступен.</p>';
+    }
+
+    $("#navigation").addEventListener("click", event => {
+      const button = event.target.closest("[data-tab]");
       if (!button) return;
 
-      document.querySelectorAll("nav button").forEach(item =>
-        item.classList.remove("active")
+      document.querySelectorAll("#navigation button").forEach(item =>
+        item.classList.toggle("active", item === button)
       );
       document.querySelectorAll("main section").forEach(section =>
-        section.classList.remove("active")
+        section.classList.toggle("active", section.id === button.dataset.tab)
       );
-
-      button.classList.add("active");
-      document.getElementById(button.dataset.tab).classList.add("active");
     });
 
-    document.getElementById("listCard").addEventListener("click", () => {
-      const cardId = document.getElementById("sellCard").value;
-      const price = Number(document.getElementById("sellPrice").value);
+    document.querySelectorAll(".market-tab").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".market-tab").forEach(item =>
+          item.classList.toggle("active", item === button)
+        );
+        document.querySelectorAll(".market-view").forEach(view => {
+          view.hidden = view.id !== `${button.dataset.market}-market`;
+        });
+      });
+    });
 
-      if (!Number.isInteger(price) || price < 1 || price > 9999999999) {
-        alert("Укажите цену от 1 до 9 999 999 999 монет.");
+    document.querySelectorAll(".rating-tab").forEach(button => {
+      button.addEventListener("click", () => {
+        activeRating = button.dataset.rating;
+        document.querySelectorAll(".rating-tab").forEach(item =>
+          item.classList.toggle("active", item === button)
+        );
+        renderLeaderboard();
+      });
+    });
+
+    document.addEventListener("click", event => {
+      const button = event.target.closest("[data-action]");
+      if (!button) return;
+
+      const action = button.dataset.action;
+
+      if (action === "open-pack") {
+        performAction("open_pack", { pack: button.dataset.pack });
+      }
+
+      if (action === "sell-local" && confirm("Продать карту системе?")) {
+        performAction("sell_local", { card_id: button.dataset.card });
+      }
+
+      if (action === "buy-listing" && confirm("Купить эту карту?")) {
+        performAction("buy_listing", { listing_id: button.dataset.listing });
+      }
+
+      if (action === "upgrade") {
+        const wheel = $("#wheel");
+        wheel.classList.remove("spinning");
+        void wheel.offsetWidth;
+        wheel.classList.add("spinning");
+
+        setTimeout(() => {
+          performAction("upgrade_card", { card_id: button.dataset.card });
+        }, 1500);
+      }
+
+      if (action === "respond-trade") {
+        performAction("respond_trade", {
+          trade_id: button.dataset.trade,
+          accept: button.dataset.accept === "true"
+        });
+      }
+    });
+
+    $("#list-form").addEventListener("submit", event => {
+      event.preventDefault();
+
+      const price = Number($("#list-price").value);
+      if (!Number.isSafeInteger(price) || price < 1 || price > 9999999999) {
+        notify("Цена должна быть от 1 до 9 999 999 999 монет.");
         return;
       }
 
-      const index = player.cards.findIndex(card => card.id === cardId);
+      performAction("list_card", {
+        card_id: $("#list-card").value,
+        price
+      });
+      $("#list-price").value = "";
+    });
 
-      if (index < 0) {
-        alert("Выберите карту.");
+    $("#trade-form").addEventListener("submit", event => {
+      event.preventDefault();
+
+      performAction("create_trade", {
+        target_id: $("#target-id").value.trim(),
+        card_id: $("#trade-card").value
+      });
+      $("#target-id").value = "";
+    });
+
+    async function start() {
+      const tg = window.Telegram?.WebApp;
+      tg?.ready();
+      tg?.expand();
+
+      if (!tg?.initData) {
+        notify("Открой игру через Telegram Mini App.");
         return;
       }
 
-      const [card] = player.cards.splice(index, 1);
-      player.listings.push({ card, price });
-      document.getElementById("sellPrice").value = "";
-      save();
-    });
-
-    document.getElementById("copyId").addEventListener("click", async () => {
       try {
-        await navigator.clipboard.writeText(String(player.id));
-        alert("ID скопирован.");
-      } catch {
-        alert("Ваш ID: " + player.id);
-      }
-    });
+        const login = await api("/api/telegram-login", {
+          method: "POST",          body: JSON.stringify({ initData: tg.initData })
+        });
 
-    async function initApp() {
-      try {
-        player = await loginWithTelegram();
+        sessionToken = login.token;
+        state = login.state;
+
+        if (!state) {
+          const result = await api("/api/state");
+          state = result.state;
+        }
+
+        render();
       } catch (error) {
-        console.warn(error.message);
-        player = loadLocalPlayer();
+        notify("Не удалось войти: " + error.message);
       }
-
-      await loadCoinsLeaderboard();
-      render();
     }
 
-    initApp();
+    start();
   </script>
 </body>
 </html>
