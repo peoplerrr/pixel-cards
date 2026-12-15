@@ -1,23 +1,23 @@
-45<!DOCTYPE html>
+9<!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0d1a18">
+  <meta name="theme-color" content="#0b0a14">
   <title>Cards Pixel</title>
 
   <style>
     :root {
       color-scheme: dark;
-      --bg: #0d1a18;
-      --panel: #162a27;
-      --panel-light: #1e3633;
-      --border: #2a403d;
-      --text: #f4f7f6;
-      --muted: #9eafaa;
-      --green: #27a467;
-      --green-hover: #32bd7a;
-      --gold: #f4d03f;
+      --bg: #0b0a14;
+      --panel: rgba(24, 22, 39, 0.88);
+      --border: rgba(183, 160, 255, 0.16);
+      --text: #f7f4ff;
+      --muted: #aaa4bd;
+      --accent: #a879ff;
+      --accent-light: #c3a4ff;
+      --gold: #ffd66b;
+      --green: #63e6a4;
     }
 
     * {
@@ -25,15 +25,31 @@
     }
 
     body {
-      margin: 0;
+      position: relative;
       min-height: 100vh;
-      padding: 18px 14px 40px;
+      margin: 0;
+      padding: 24px 15px 48px;
       overflow-x: hidden;
-      background:
-        radial-gradient(ellipse at 50% -20%, #21443a 0, transparent 48%),
-        var(--bg);
       color: var(--text);
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(ellipse at 15% 0%, rgba(117, 64, 196, 0.24), transparent 38%),
+        radial-gradient(ellipse at 95% 25%, rgba(53, 116, 190, 0.16), transparent 34%),
+        var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+    }
+
+    body::before {
+      position: fixed;
+      z-index: 0;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+      background-size: 34px 34px;
+      content: "";
+      pointer-events: none;
+      mask-image: linear-gradient(to bottom, black, transparent 90%);
     }
 
     button {
@@ -41,76 +57,120 @@
     }
 
     .app {
-      width: min(100%, 560px);
-      margin: 0 auto;
       position: relative;
       z-index: 1;
+      width: min(100%, 560px);
+      margin: 0 auto;
     }
 
     .topline {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin: 5px 2px 16px;
+      gap: 12px;
+      margin: 2px 2px 20px;
     }
 
     .brand {
-      font-size: 20px;
-      font-weight: 800;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: -0.8px;
     }
 
     .brand span {
-      color: var(--green-hover);
+      color: var(--accent-light);
+      text-shadow: 0 0 20px rgba(168, 121, 255, 0.55);
     }
 
     .badge {
-      padding: 6px 10px;
+      padding: 7px 11px;
       border: 1px solid var(--border);
       border-radius: 999px;
-      color: var(--muted);
-      font-size: 12px;
-      background: rgba(22, 42, 39, 0.8);
+      color: #d5c9f4;
+      background: rgba(39, 32, 62, 0.72);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
     }
 
     .panel {
       margin-bottom: 15px;
-      padding: 16px;
+      padding: 17px;
       border: 1px solid var(--border);
-      border-radius: 17px;
-      background: linear-gradient(145deg, #1b312d, #132522);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+      border-radius: 19px;
+      background: linear-gradient(145deg, rgba(31, 28, 50, 0.94), var(--panel));
+      box-shadow:
+        0 14px 35px rgba(0, 0, 0, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.035);
+      backdrop-filter: blur(14px);
     }
 
     .balance-panel {
+      position: relative;
+      overflow: hidden;
+      padding: 19px;
       background:
-        radial-gradient(circle at 100% 0, rgba(39, 164, 103, 0.17), transparent 45%),
-        var(--panel);
+        radial-gradient(circle at 100% 0, rgba(168, 121, 255, 0.2), transparent 48%),
+        linear-gradient(135deg, #211b38, #171626);
+    }
+
+    .balance-panel::after {
+      position: absolute;
+      right: -30px;
+      bottom: -70px;
+      width: 160px;
+      height: 160px;
+      border: 1px solid rgba(195, 164, 255, 0.12);
+      border-radius: 50%;
+      box-shadow:
+        0 0 0 18px rgba(195, 164, 255, 0.025),
+        0 0 0 38px rgba(195, 164, 255, 0.02);
+      content: "";
+      pointer-events: none;
     }
 
     .balance-row {
+      position: relative;
+      z-index: 1;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+      font-size: 14px;
       font-weight: 700;
     }
 
     .balance-amount {
       color: var(--gold);
-      font-size: 22px;
+      font-size: 23px;
+      font-weight: 900;
       white-space: nowrap;
+      text-shadow: 0 0 18px rgba(255, 214, 107, 0.18);
     }
 
     .passive-income {
-      margin-top: 7px;
+      position: relative;
+      z-index: 1;
+      margin-top: 8px;
       color: var(--muted);
-      font-size: 13px;
+      font-size: 12px;
+    }
+
+    .passive-income span {
+      color: var(--green);
+      font-weight: 800;
     }
 
     h2 {
-      margin: 21px 3px 10px;
-      font-size: 17px;
-    }
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 23px 3px 11px;
+      font-size: 16px;
+      font-weight: 850;
+      letter-spacing: -0.2px;
+          }
 
     .pack-title,
     .card-title {
@@ -121,39 +181,44 @@
     }
 
     .pack-name {
-      font-weight: 750;
+      font-size: 15px;
+      font-weight: 800;
     }
 
     .price {
+      margin-top: 5px;
       color: var(--gold);
-      font-size: 14px;
-      font-weight: 700;
+      font-size: 13px;
+      font-weight: 800;
     }
 
     .pack-card p {
-      margin: 11px 0 0;
+      margin: 13px 0 0;
       color: var(--muted);
-      font-size: 12px;
-      line-height: 1.5;
+      font-size: 11px;
+      line-height: 1.65;
     }
 
     .button {
-      min-height: 40px;
-      padding: 9px 14px;
-      border: 0;
-      border-radius: 11px;
-      color: white;
-      background: var(--green);
-      font-weight: 700;
+      min-height: 41px;
+      padding: 10px 15px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      color: #fff;
+      background: linear-gradient(135deg, #a879ff, #7752de);
+      box-shadow: 0 5px 16px rgba(129, 84, 226, 0.2);
+      font-weight: 800;
       cursor: pointer;
-      transition: background 0.15s, transform 0.15s, opacity 0.15s;
+      transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
     }
 
-    .button:hover {
-      background: var(--green-hover);
+    .button:hover:not(:disabled) {
+      filter: brightness(1.12);
+      box-shadow: 0 7px 22px rgba(129, 84, 226, 0.32);
+      transform: translateY(-1px);
     }
 
-    .button:active {
+    .button:active:not(:disabled) {
       transform: scale(0.97);
     }
 
@@ -163,18 +228,21 @@
     }
 
     .button.secondary {
-      border: 1px solid var(--border);
-      background: var(--panel-light);
+      border-color: var(--border);
+      color: #e4d8ff;
+      background: linear-gradient(135deg, #302746, #211d32);
+      box-shadow: none;
     }
 
-    .button.secondary:hover {
-      background: #294942;
+    .button.secondary:hover:not(:disabled) {
+      background: #392d52;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.18);
     }
 
     .button.small {
-      min-height: 34px;
-      padding: 7px 10px;
-      font-size: 12px;
+      min-height: 35px;
+      padding: 8px 10px;
+      font-size: 11px;
     }
 
     .section-note {
@@ -190,29 +258,66 @@
     }
 
     .game-card {
+      position: relative;
       min-width: 0;
-      padding: 11px;
+      padding: 12px;
       overflow: hidden;
       border: 1px solid var(--border);
-      border-radius: 15px;
-      background: var(--panel);
+      border-radius: 17px;
+      background:
+        radial-gradient(circle at 100% 0, var(--rank-glow, rgba(168, 121, 255, 0.12)), transparent 52%),
+        linear-gradient(145deg, #211e32, #171624);
+      box-shadow: 0 9px 22px rgba(0, 0, 0, 0.19);
+      transition: transform 0.18s ease, border-color 0.18s ease;
     }
 
-    .game-card.rank-0 { border-color: #61716c; }
-    .game-card.rank-1 { border-color: #4d9b69; }
-    .game-card.rank-2 { border-color: #4b91cb; }
-        .game-card.rank-3 { border-color: #9b67cb; }
-    .game-card.rank-4 { border-color: #d49b35; }
-    .game-card.rank-5 { border-color: #dc5868; }
+    .game-card:hover {
+      border-color: rgba(195, 164, 255, 0.48);
+      transform: translateY(-2px);
+    }
+
+    .game-card.rank-0 {
+      --rank-glow: rgba(164, 177, 174, 0.13);
+      border-color: rgba(164, 177, 174, 0.32);
+    }
+
+    .game-card.rank-1 {
+      --rank-glow: rgba(99, 230, 164, 0.13);
+      border-color: rgba(99, 230, 164, 0.34);
+    }
+
+    .game-card.rank-2 {
+      --rank-glow: rgba(94, 177, 255, 0.15);
+      border-color: rgba(94, 177, 255, 0.38);
+    }
+
+    .game-card.rank-3 {
+      --rank-glow: rgba(184, 138, 245, 0.17);
+      border-color: rgba(184, 138, 245, 0.4);
+    }
+
+    .game-card.rank-4 {
+      --rank-glow: rgba(255, 214, 107, 0.15);
+      border-color: rgba(255, 214, 107, 0.4);
+    }
+
+    .game-card.rank-5 {
+      --rank-glow: rgba(255, 112, 150, 0.16);
+      border-color: rgba(255, 112, 150, 0.42);
+    }
+
     .game-card.rank-6 {
-      border-color: #f1d15a;
-      box-shadow: inset 0 0 18px rgba(241, 209, 90, 0.08);
+      --rank-glow: rgba(255, 230, 128, 0.2);
+      border-color: rgba(255, 230, 128, 0.64);
+      box-shadow:
+        0 0 20px rgba(255, 214, 107, 0.08),
+        0 9px 22px rgba(0, 0, 0, 0.19);
     }
 
     .rank-name {
       overflow: hidden;
       font-size: 13px;
-      font-weight: 800;
+      font-weight: 850;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
@@ -220,46 +325,49 @@
     .card-art {
       display: block;
       width: 100%;
-      height: 58px;
-      margin: 9px 0;
+      height: 72px;
+      margin: 10px 0;
       object-fit: contain;
       image-rendering: pixelated;
       border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 6px;
-      background: #10211e;
+      border-radius: 10px;
+      background: rgba(9, 8, 17, 0.46);
     }
 
     .empty-art {
       display: grid;
       place-items: center;
-      color: #6d837b;
-      font-size: 35px;
+      color: #82769f;
+      font-size: 36px;
     }
 
     .card-power {
-      margin-bottom: 4px;
-      font-size: 13px;
-      font-weight: 700;
+      margin-bottom: 5px;
+      color: #f3edff;
+      font-size: 12px;
+      font-weight: 800;
     }
 
     .card-meta {
       min-height: 30px;
-      color: var(--muted);
-      font-size: 11px;
-      line-height: 1.4;
+            color: var(--muted);
+      font-size: 10px;
+      line-height: 1.5;
       overflow-wrap: anywhere;
     }
 
     .fortune-button {
       width: 100%;
-      margin-top: 9px;
+      margin-top: 10px;
     }
 
     .empty-state {
-      padding: 20px 14px;
-      border: 1px dashed var(--border);
-      border-radius: 14px;
+      grid-column: 1 / -1;
+      padding: 22px 14px;
+      border: 1px dashed rgba(183, 160, 255, 0.25);
+      border-radius: 15px;
       color: var(--muted);
+      background: rgba(24, 22, 39, 0.55);
       text-align: center;
       font-size: 13px;
     }
@@ -267,21 +375,23 @@
     .nft-row {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 13px;
     }
 
     .nft-preview {
       display: grid;
-      flex: 0 0 72px;
-      width: 72px;
-      height: 72px;
+      flex: 0 0 76px;
+      width: 76px;
+      height: 76px;
       place-items: center;
       overflow: hidden;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: #10211e;
-      color: var(--muted);
-      font-size: 28px;
+      border: 1px solid rgba(195, 164, 255, 0.22);
+      border-radius: 15px;
+      background:
+        radial-gradient(circle, rgba(168, 121, 255, 0.15), transparent 72%),
+        #13111e;
+      color: #b8a5e2;
+      font-size: 29px;
     }
 
     .nft-preview img {
@@ -296,18 +406,22 @@
       min-width: 0;
     }
 
+    .nft-info strong {
+      font-size: 13px;
+    }
+
     .nft-info p {
       margin: 5px 0 0;
       color: var(--muted);
-      font-size: 12px;
-      line-height: 1.4;
+      font-size: 11px;
+      line-height: 1.5;
     }
 
     .market-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 7px;
-      margin-bottom: 12px;
+      margin-bottom: 13px;
     }
 
     .tab-button {
@@ -316,22 +430,28 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       color: var(--muted);
-      background: var(--panel-light);
+      background: rgba(12, 11, 20, 0.55);
       cursor: pointer;
-      font-size: 12px;
-      font-weight: 700;
+      font-size: 11px;
+      font-weight: 800;
+      transition: color 0.15s, background 0.15s, border-color 0.15s;
+    }
+
+    .tab-button:hover {
+      color: var(--text);
+      border-color: rgba(195, 164, 255, 0.38);
     }
 
     .tab-button.active {
-      border-color: var(--green);
-      color: white;
-      background: var(--green);
+      border-color: rgba(195, 164, 255, 0.6);
+      color: #fff;
+      background: linear-gradient(135deg, #7652c9, #503a91);
     }
 
     .market-content {
       color: var(--muted);
-      font-size: 13px;
-      line-height: 1.5;
+      font-size: 12px;
+      line-height: 1.6;
     }
 
     .toast {
@@ -344,17 +464,18 @@
       max-width: min(440px, calc(100% - 28px));
       margin: 0 auto;
       padding: 12px 16px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: #203b35;
-      color: white;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(195, 164, 255, 0.28);
+      border-radius: 13px;
+      color: #fff;
+      background: rgba(37, 31, 58, 0.96);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
       opacity: 0;
       pointer-events: none;
       transform: translateY(10px);
       transition: opacity 0.2s, transform 0.2s;
-      font-size: 13px;
+      font-size: 12px;
       text-align: center;
+      backdrop-filter: blur(12px);
     }
 
     .toast.show {
@@ -366,7 +487,7 @@
       position: fixed;
       z-index: 0;
       top: -20px;
-      color: rgba(220, 245, 236, 0.55);
+      color: rgba(217, 200, 255, 0.45);
       pointer-events: none;
       user-select: none;
       animation: snow-fall linear infinite;
@@ -378,18 +499,58 @@
       }
     }
 
-    @media (max-width: 360px) {
+    @media (max-width: 420px) {
       body {
-        padding-right: 10px;
-        padding-left: 10px;
+        padding: 17px 12px 38px;
+      }
+
+      .brand {
+        font-size: 20px;
+      }
+
+      .panel {
+        padding: 14px;
+        border-radius: 16px;
+      }
+
+      .balance-panel {
+        padding: 17px;
       }
 
       .cards-grid {
-        gap: 8px;
+        gap: 9px;
       }
 
       .game-card {
-        padding: 9px;
+        padding: 10px;
+      }
+
+      .card-art {
+        height: 64px;
+      }
+
+      .badge {
+        padding: 6px 8px;
+        font-size: 10px;
+      }
+    }
+
+    @media (max-width: 340px) {
+      .topline {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .balance-amount {
+        font-size: 19px;
+      }
+
+      .market-tabs {
+        gap: 5px;
+      }
+
+      .tab-button {
+        font-size: 10px;
       }
     }
 
@@ -397,7 +558,7 @@
       *,
       *::before,
       *::after {
-        animation-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
         transition-duration: 0.01ms !important;
       }
     }
@@ -405,7 +566,7 @@
 </head>
 
 <body>
-    <div class="app">
+  <div class="app">
     <header class="topline">
       <div class="brand">Cards <span>Pixel</span></div>
       <div class="badge">Коллекционная игра</div>
@@ -525,7 +686,6 @@
 
     let state = loadState();
 
-    // Совместимость со старыми сохранениями.
     if (!state.nftSkin) state.nftSkin = "";
 
     let toastTimer;
@@ -533,9 +693,9 @@
 
     function save() {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       } catch (error) {
-                console.warn("Не удалось сохранить игру:", error);
+        console.warn("Не удалось сохранить игру:", error);
       }
     }
 
@@ -616,7 +776,7 @@
 
       if (state.cards.length === 0) {
         container.innerHTML = `
-          <div class="empty-state" style="grid-column:1/-1">
+          <div class="empty-state">
             Карточек пока нет. Открой набор, чтобы получить первую.
           </div>
         `;
@@ -666,12 +826,13 @@
 
       if (state.balance < 50) {
         save();
-        showToast("Недостаточно монет для открытия набора.");
+            showToast("Недостаточно монет для открытия набора.");
         return;
       }
 
       state.balance -= 50;
-          const rankIndex = getRandomRank();
+
+      const rankIndex = getRandomRank();
       const rank = ranks[rankIndex];
       const power = Math.floor(
         rank.min + Math.random() * (rank.max - rank.min + 1)
@@ -704,8 +865,7 @@
         return;
       }
 
-      const chances = [10, 20, 30, 40, 50, 60];
-      const chance = chances[card.rank];
+      const chance = upgradeChances[card.rank];
 
       if (button) {
         button.disabled = true;
@@ -732,7 +892,6 @@
             Math.random() ** 2 * (nextRank.max - nextRank.min + 1)
           );
 
-          // ID карточки сохраняется, меняются только ранг и сила.
           state.cards[currentIndex] = {
             ...state.cards[currentIndex],
             rank: nextRankIndex,
@@ -770,7 +929,6 @@
       context.fillStyle = palette[0];
       context.fillRect(0, 0, size, size);
 
-      // Пиксельный фон.
       for (let i = 0; i < 70; i++) {
         context.fillStyle = palette[1];
         context.globalAlpha = 0.2 + Math.random() * 0.55;
@@ -784,7 +942,6 @@
 
       context.globalAlpha = 1;
 
-      // Центральный пиксельный кристалл.
       context.fillStyle = palette[2];
       context.fillRect(40, 24, 48, 12);
       context.fillRect(28, 36, 72, 12);
@@ -798,12 +955,10 @@
       context.fillRect(52, 52, 12, 12);
       context.fillRect(76, 40, 12, 12);
 
-      // Рамка.
       context.strokeStyle = "rgba(255,255,255,0.7)";
       context.lineWidth = 4;
       context.strokeRect(5, 5, size - 10, size - 10);
 
-      // Сохраняем изображение и сразу применяем ко всем карточкам.
       state.nftSkin = nftCanvas.toDataURL("image/png");
       save();
       render();
@@ -811,12 +966,12 @@
     };
 
     window.setMarketTab = function(tab, button) {
-            marketTab = tab;
+      marketTab = tab;
 
       document.querySelectorAll(".tab-button").forEach(item => {
         item.classList.toggle("active", item === button);
       });
-
+    
       renderMarket();
     };
 
