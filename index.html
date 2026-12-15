@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Снежная коллекция</title>
+  <style>
+    :root {
+      --ink: #18304b;
+      --muted: #66809a;
+      --panel: rgba(255,255,255,.78);
+      --line: rgba(105,153,193,.22);
+      --blue: #3985c8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(ellipse at 15% 8%, #fff 0, transparent 36%),
+        radial-gradient(ellipse at 90% 20%, #e8f7ff 0, transparent 35%),
+        linear-gradient(160deg, #eaf7ff, #d5eafa 58%, #f5fbff);
+      overflow-x: hidden;
+    }
+    .snow { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+    .flake {
+      position: absolute; top: -20px; color: #fff; opacity: .8;
+      text-shadow: 0 0 8px #8bc7ec; animation: fall linear infinite;
+    }
+    @keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+    main { position: relative; z-index: 1; width: min(760px, 100%); margin: auto; padding: 18px 14px 40px; }
+    header, .panel, .nav, .stat {
+      background: var(--panel); border: 1px solid var(--line);
+      box-shadow: 0 10px 28px rgba(67,119,159,.11);
+      backdrop-filter: blur(12px);
+    }
+    header { border-radius: 24px; padding: 18px; }
+    .top { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    h1 { font-size: 22px; margin: 0; }
+    .subtitle { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .coins { white-space:nowrap; border-radius: 14px; padding: 9px 12px; background:#fff; font-weight:800; }
+    .stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; }
+    .stat { border-radius:16px; padding:12px; }
+    .stat small { display:block; color:var(--muted); font-size:12px; }
+    .stat strong { display:block; margin-top:3px; }
+    .nav { display:flex; gap:7px; padding:6px; border-radius:17px; margin:14px 0; overflow:auto; }
+    .nav button {
+      flex:1; min-width:75px; border:0; border-radius:12px; padding:10px 8px;
+      color:var(--muted); background:transparent; font-weight:700;
+    }
+    .nav button.active { background:#fff; color:var(--blue); box-shadow:0 3px 12px #9bbbd533; }
+    .panel { border-radius:22px; padding:16px; min-height:230px; }
+    h2 { margin:0 0 8px; font-size:19px; }
+    p.note { margin:5px 0 14px; color:var(--muted); font-size:13px; line-height:1.45; }
+    button.action {
+      width:100%; border:0; border-radius:14px; padding:13px 14px;
+      background:linear-gradient(135deg,#4299dc,#2876bd); color:white;
+      font-weight:800; font-size:15px; box-shadow:0 6px 15px #3985c833;
+    }
+    button.action:disabled { opacity:.45; box-shadow:none; }
+    button.secondary {
+      border:1px solid var(--line); border-radius:12px; background:#fff;
+      padding:9px 12px; color:var(--ink); font-weight:700;
+    }
+    .collection-result { margin-top:13px; }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .card {
+      background:rgba(255,255,255,.9); border:1px solid var(--line);
+      border-radius:17px; padding:10px; text-align:center; min-width:0;
+    }
+    canvas { display:block; width:100%; max-width:150px; height:auto; aspect-ratio:1; margin:0 auto 8px; border-radius:12px; image-rendering:pixelated; }
+    .rarity { font-weight:800; font-size:14px; }
+    .meta { color:var(--muted); font-size:12px; margin:3px 0 8px; }
+    .card button { width:100%; }
+    .recipe, .shop-row {
+      display:flex; justify-content:space-between; align-items:center; gap:12px;
+      padding:12px 0; border-bottom:1px solid var(--line);
+    }
+    .recipe:last-child, .shop-row:last-child { border-bottom:0; }
+    .recipe-info strong, .shop-row strong { display:block; }
+    .recipe-info small, .shop-row small { color:var(--muted); }
+    .recipe button, .shop-row button { flex:0 0 auto; }
+    .empty { color:var(--muted); text-align:center; padding:30px 8px; }
+    .toast {
+      position:fixed; z-index:5; left:50%; bottom:22px; transform:translateX(-50%);
+      background:#18304b; color:white; padding:11px 16px; border-radius:13px;
+      box-shadow:0 8px 24px #18304b44; opacity:0; pointer-events:none; transition:.2s;
+      max-width:90%; text-align:center;
+    }
+    .toast.show { opacity:1; }
+    @media (min-width:600px) { .grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+  </style>
+</head>
+<body>
+  <div class="snow" id="snow"></div>
+  <main>
+    <header>
+      <div class="top">
+        <div>
+          <h1>❄️ Снежная коллекция</h1>
+          <div class="subtitle">Собирай, улучшай и создавай редкие карты</div>
+        </div>
+        <div class="coins">🪙 <span id="coins">0</span></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><small>Следующий сбор</small><strong id="timer">Можно собирать!</strong></div>
+        <div class="stat"><small>Время сбора</small><strong id="cooldown">1 ч</strong></div>
+      </div>
+    </header>
+
+    <nav class="nav">
+      <button class="active" data-tab="collect">Сбор</button>
+      <button data-tab="inventory">Карты</button>
+      <button data-tab="craft">Крафт</button>
+      <button data-tab="shop">Магазин</button>
+    </nav>
+    <section class="panel" id="view"></section>
+  </main>
+  <div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const rarity = {
+    common:    { name:"Обычная",    color:"#8aa0b4" },
+    uncommon:  { name:"Необычная",  color:"#42a879" },
+    rare:      { name:"Редкая",     color:"#3985d0" },
+    epic:      { name:"Эпическая",  color:"#9860d1" },
+    legendary: { name:"Легендарная",color:"#e4a32e" },
+    mimetic:   { name:"Мимическая", color:"#e56591" },
+    mythic:    { name:"Мифическая", color:"#e75c52" },
+    secret:    { name:"Секретная",  color:"#29304d" }
+  };
+
+  // Для каждого рецепта: сколько карт какого типа нужно для одной новой карты.
+  const recipes = [
+    ["common", 6, "uncommon"],
+    ["uncommon", 5, "rare"],
+    ["rare", 4, "epic"],
+    ["epic", 4, "legendary"],
+    ["legendary", 3, "mimetic"],
+    ["mimetic", 2, "mythic"],
+    ["mythic", 2, "secret"]
+  ];
+
+  const freshState = () => ({ coins:100, lastCollect:0, cooldownLevel:0, cards:[] });
+  let state;
+  try { state = JSON.parse(localStorage.getItem("snowCardsSave")) || freshState(); }
+  catch { state = freshState(); }
+
+  const save = () => {
+    localStorage.setItem("snowCardsSave", JSON.stringify(state));
+    updateHeader();
+  };
+  const cooldownMs = () => Math.max(15, 60 - state.cooldownLevel * 5) * 60 * 1000;
+  const view = document.getElementById("view");
+  const toastBox = document.getElementById("toast");
+  let currentTab = "collect";
+
+  function toast(text) {
+    toastBox.textContent = text;
+    toastBox.classList.add("show");
+    setTimeout(() => toastBox.classList.remove("show"), 2200);
+  }
+  function updateHeader() {
+    document.getElementById("coins").textContent = state.coins;
+    const mins = cooldownMs() / 60000;
+    document.getElementById("cooldown").textContent = mins >= 60 ? "1 ч" : mins + " мин";
+    const left = state.lastCollect + cooldownMs() - Date.now();
+    document.getElementById("timer").textContent = left <= 0 ? "Можно собирать!" : formatTime(left);
+  }
+  function formatTime(ms) {
+    const total = Math.ceil(ms / 1000);
+    const h = Math.floor(total / 3600), m = Math.floor(total % 3600 / 60), s = total % 60;
+    return h ? `${h} ч ${m} мин` : `${m} мин ${String(s).padStart(2,"0")} сек`;
+  }
+  function count(type) { return state.cards.filter(c => c.rarity === type).length; }
+  function randomRarity() {
+    const n = Math.random();
+    if (n < .68) return "common";
+    if (n < .88) return "uncommon";
+    if (n < .96) return "rare";
+    if (n < .99) return "epic";
+    if (n < .997) return "legendary";
+    if (n < .9995) return "mimetic";
+    if (n < .9999) return "mythic";
+    return "secret";
+  }
+  function newCard(type) {    return { id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()+Math.random()), rarity:type, level:1, seed:Math.random() };
+  }
+  function collect() {
+    if (Date.now() - state.lastCollect < cooldownMs()) return;
+    const card = newCard(randomRarity());
+    state.cards.push(card);
+    state.lastCollect = Date.now();
+    const reward = 10 + Math.floor(Math.random()*16);
+    state.coins += reward;
+    save(); render();
+    toast(`Выпала карта «${rarity[card.rarity].name}»! +${reward} 🪙`);
+  }
+
+  function render() {
+    if (currentTab === "collect") renderCollect();
+    if (currentTab === "inventory") renderInventory();
+    if (currentTab === "craft") renderCraft();
+    if (currentTab === "shop") renderShop();
+    updateHeader();
+  }
+  function renderCollect() {
+    const ready = Date.now() - state.lastCollect >= cooldownMs();
+    view.innerHTML = `
+      <h2>⛄ Сбор карты</h2>
+      <p class="note">Каждый сбор даёт одну случайную пиксельную карту и немного монет. Чем выше редкость, тем реже она выпадает.</p>
+      <button class="action" id="collectBtn" ${ready ? "" : "disabled"}>${ready ? "Собрать карту" : "Карта ещё восстанавливается"}</button>
+      <div class="collection-result" id="lastResult"></div>
+    `;
+    document.getElementById("collectBtn").onclick = collect;
+  }
+  function renderInventory() {
+    const sorted = [...state.cards].sort((a,b) => Object.keys(rarity).indexOf(b.rarity)-Object.keys(rarity).indexOf(a.rarity));
+    view.innerHTML = `<h2>🎴 Мои карты <span style="color:#66809a;font-size:14px">(${state.cards.length})</span></h2>
+      <p class="note">Улучшение карты повышает её уровень и силу. Стоимость улучшения растёт с уровнем.</p>
+      ${sorted.length ? `<div class="grid">${sorted.map(c => cardHTML(c)).join("")}</div>` : `<div class="empty">Пока карт нет.<br>Загляни на вкладку «Сбор»!</div>`}`;
+    drawArts();
+    view.querySelectorAll("[data-upgrade]").forEach(btn => btn.onclick = () => upgradeCard(btn.dataset.upgrade));
+  }
+  function cardHTML(c) {
+    const r = rarity[c.rarity];
+    const cost = 30 * c.level;
+    return `<article class="card">
+      <canvas data-seed="${c.seed}" data-color="${r.color}"></canvas>
+      <div class="rarity" style="color:${r.color}">${r.name}</div>
+      <div class="meta">Уровень ${c.level} · сила ${c.level * 10}</div>
+      <button class="secondary" data-upgrade="${c.id}">Улучшить · ${cost} 🪙</button>
+    </article>`;
+  }
+  function upgradeCard(id) {
+    const c = state.cards.find(x => x.id === id);
+    if (!c) return;
+    const cost = 30 * c.level;
+    if (state.coins < cost) return toast("Не хватает монет");
+    state.coins -= cost; c.level++;
+    save(); render(); toast("Карта улучшена!");
+  }
+  function renderCraft() {
+    view.innerHTML = `<h2>🛠 Крафт</h2>
+      <p class="note">Объедини карты одной редкости, чтобы получить карту следующего уровня.</p>
+      ${recipes.map(([from, amount, to]) => `
+        <div class="recipe">
+          <div class="recipe-info">
+            <strong>${amount} × ${rarity[from].name} → ${rarity[to].name}</strong>
+            <small>У тебя: ${count(from)} / ${amount}</small>
+          </div>
+          <button class="secondary" data-craft="${from}" ${count(from)<amount ? "disabled" : ""}>Создать</button>
+        </div>`).join("")}`;
+    view.querySelectorAll("[data-craft]").forEach(btn => btn.onclick = () => craft(btn.dataset.craft));
+  }
+  function craft(from) {
+    const recipe = recipes.find(r => r[0] === from);
+    if (!recipe) return;
+    const [, amount, to] = recipe;
+    if (count(from) < amount) return toast("Не хватает карт для крафта");
+    let removed = 0;
+    state.cards = state.cards.filter(c => {
+      if (c.rarity === from && removed < amount) { removed++; return false; }
+      return true;
+    });
+    state.cards.push(newCard(to));
+    save(); render(); toast(`Создана карта «${rarity[to].name}»!`);
+  }
+  function renderShop() {
+    const upgradeCost = 100 + state.cooldownLevel * 100;
+    const packCost = 60;
+    view.innerHTML = `<h2>🎁 Магазин</h2>  <p class="note">Покупай наборы карт или улучшай сбор, чтобы уменьшить время ожидания.</p>
+      <div class="shop-row">
+        <div><strong>❄️ Набор карт</strong><small>3 обычные карты · ${packCost} монет</small></div>
+        <button class="secondary" id="buyPack">Купить</button>
+      </div>
+      <div class="shop-row">
+        <div><strong>⏱ Быстрый сбор</strong><small>Минус 5 минут к таймеру · ${upgradeCost} монет</small></div>
+        <button class="secondary" id="buyCooldown" ${cooldownMs()<=15*60000 ? "disabled" : ""}>Улучшить</button>
+      </div>
+      <p class="note" style="margin-top:14px">Текущий таймер: ${document.getElementById("cooldown").textContent}. Минимум — 15 минут.</p>`;
+    document.getElementById("buyPack").onclick = () => {
+      if (state.coins < packCost) return toast("Не хватает монет");
+      state.coins -= packCost;
+      for (let i=0;i<3;i++) state.cards.push(newCard("common"));
+      save(); render(); toast("Куплено 3 обычные карты!");
+    };
+    document.getElementById("buyCooldown").onclick = () => {
+      if (cooldownMs() <= 15*60000) return toast("Улучшение уже максимальное");
+      if (state.coins < upgradeCost) return toast("Не хватает монет");
+      state.coins -= upgradeCost; state.cooldownLevel++;
+      save(); render(); toast("Время сбора уменьшено!");
+    };
+  }
+  function drawArts() {
+    view.querySelectorAll("canvas[data-seed]").forEach(canvas => {
+      const ctx = canvas.getContext("2d"), size = 16;
+      const color = canvas.dataset.color;
+      const seed = Number(canvas.dataset.seed) * 100000;
+      let x = seed;
+      const rand = () => { x = (x * 9301 + 49297) % 233280; return x / 233280; };
+      ctx.imageSmoothingEnabled = false;
+      ctx.fillStyle = "#eaf5fc"; ctx.fillRect(0,0,160,160);
+      // Симметричный пиксельный узор, чтобы каждая карта выглядела по-разному.
+      for (let y=2;y<14;y++) for (let col=0;col<8;col++) {
+        if (rand() > .48) {
+          const shade = rand() > .72 ? "#fff" : color;
+          ctx.fillStyle = shade;
+          ctx.fillRect(col*10,y*10,10,10);
+          ctx.fillRect((15-col)*10,y*10,10,10);
+        }
+      }
+      ctx.fillStyle = "#ffffff88"; ctx.fillRect(18,18,4,4); ctx.fillRect(128,128,4,4);
+    });
+  }
+  document.querySelectorAll(".nav button").forEach(btn => btn.addEventListener("click", () => {
+    document.querySelectorAll(".nav button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active"); currentTab = btn.dataset.tab; render();
+  }));
+
+  // Падающий снег.
+  const snow = document.getElementById("snow");
+  for (let i=0;i<32;i++) {
+    const f = document.createElement("span");
+    f.className = "flake"; f.textContent = "❄";
+    f.style.left = Math.random()*100+"%";
+    f.style.fontSize = (8+Math.random()*13)+"px";
+    f.style.animationDuration = (7+Math.random()*12)+"s";
+    f.style.animationDelay = (-Math.random()*15)+"s";
+    snow.appendChild(f);
+  }
+  render();
+  setInterval(() => {
+    updateHeader();
+    if (currentTab === "collect") {
+      const btn = document.getElementById("collectBtn");
+      if (btn) {
+        const ready = Date.now() - state.lastCollect >= cooldownMs();
+        btn.disabled = !ready;
+        btn.textContent = ready ? "Собрать карту" : "Карта ещё восстанавливается";
+      }
+    }
+  }, 1000);
+})();
+</script>
+</body>
+</html>
