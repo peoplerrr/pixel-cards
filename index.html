@@ -1,1008 +1,465 @@
-9<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b0a14">
-  <title>Cards Pixel</title>
-
+  <title>Cards Pixel — зимний сезон</title>
   <style>
     :root {
       color-scheme: dark;
-      --bg: #0b0a14;
-      --panel: rgba(24, 22, 39, 0.88);
-      --border: rgba(183, 160, 255, 0.16);
-      --text: #f7f4ff;
-      --muted: #aaa4bd;
-      --accent: #a879ff;
-      --accent-light: #c3a4ff;
-      --gold: #ffd66b;
-      --green: #63e6a4;
+      --bg: #0a1c18;
+      --panel: #10251f;
+      --panel-light: #173229;
+      --green: #a4e5b7;
+      --gold: #d4af37;
+      --white: #f5f7f5;
+      --muted: #9aada4;
+      --border: rgba(190, 224, 202, .12);
+      --radius: 16px;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
-      position: relative;
-      min-height: 100vh;
       margin: 0;
-      padding: 24px 15px 48px;
-      overflow-x: hidden;
-      color: var(--text);
+      min-height: 100vh;
+      color: var(--white);
       background:
-        radial-gradient(ellipse at 15% 0%, rgba(117, 64, 196, 0.24), transparent 38%),
-        radial-gradient(ellipse at 95% 25%, rgba(53, 116, 190, 0.16), transparent 34%),
+        radial-gradient(ellipse at 15% 0%, rgba(53, 104, 72, .2), transparent 40%),
         var(--bg);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
-        "Segoe UI", sans-serif;
+      font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
     }
 
-    body::before {
-      position: fixed;
-      z-index: 0;
-      inset: 0;
-      background-image:
-        linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
-      background-size: 34px 34px;
-      content: "";
-      pointer-events: none;
-      mask-image: linear-gradient(to bottom, black, transparent 90%);
-    }
-
-    button {
-      font: inherit;
-    }
+    button { font: inherit; }
 
     .app {
       position: relative;
-      z-index: 1;
-      width: min(100%, 560px);
+      width: min(100%, 480px);
+      min-height: 100vh;
       margin: 0 auto;
-    }
-
-    .topline {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin: 2px 2px 20px;
-    }
-
-    .brand {
-      font-size: 22px;
-      font-weight: 900;
-      letter-spacing: -0.8px;
-    }
-
-    .brand span {
-      color: var(--accent-light);
-      text-shadow: 0 0 20px rgba(168, 121, 255, 0.55);
-    }
-
-    .badge {
-      padding: 7px 11px;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      color: #d5c9f4;
-      background: rgba(39, 32, 62, 0.72);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.2px;
-      white-space: nowrap;
-    }
-
-    .panel {
-      margin-bottom: 15px;
-      padding: 17px;
-      border: 1px solid var(--border);
-      border-radius: 19px;
-      background: linear-gradient(145deg, rgba(31, 28, 50, 0.94), var(--panel));
-      box-shadow:
-        0 14px 35px rgba(0, 0, 0, 0.2),
-        inset 0 1px 0 rgba(255, 255, 255, 0.035);
-      backdrop-filter: blur(14px);
-    }
-
-    .balance-panel {
-      position: relative;
+      padding: 20px 16px 32px;
       overflow: hidden;
-      padding: 19px;
-      background:
-        radial-gradient(circle at 100% 0, rgba(168, 121, 255, 0.2), transparent 48%),
-        linear-gradient(135deg, #211b38, #171626);
     }
 
-    .balance-panel::after {
-      position: absolute;
-      right: -30px;
-      bottom: -70px;
-      width: 160px;
-      height: 160px;
-      border: 1px solid rgba(195, 164, 255, 0.12);
-      border-radius: 50%;
-      box-shadow:
-        0 0 0 18px rgba(195, 164, 255, 0.025),
-        0 0 0 38px rgba(195, 164, 255, 0.02);
-      content: "";
+    #snow {
+      position: fixed;
+      inset: 0;
+      width: min(100%, 480px);
+      height: 100vh;
+      left: 50%;
+      transform: translateX(-50%);
       pointer-events: none;
+      overflow: hidden;
+      z-index: 5;
     }
 
-    .balance-row {
-      position: relative;
-      z-index: 1;
+    .flake {
+      position: absolute;
+      top: -20px;
+      color: rgba(255, 255, 255, .65);
+      animation: fall linear infinite;
+      text-shadow: 0 0 8px rgba(255, 255, 255, .3);
+    }
+
+    @keyframes fall {
+      to { transform: translate3d(30px, 110vh, 0) rotate(360deg); }
+    }
+
+    .content { position: relative; z-index: 1; }
+
+    .profile, .balance, .pack, .market {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: rgba(16, 37, 31, .92);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, .16);
+    }
+
+    .profile {
       display: flex;
       align-items: center;
-      justify-content: space-between;
       gap: 12px;
-      font-size: 14px;
-      font-weight: 700;
+      padding: 14px;
     }
 
-    .balance-amount {
-      color: var(--gold);
-      font-size: 23px;
-      font-weight: 900;
-      white-space: nowrap;
-      text-shadow: 0 0 18px rgba(255, 214, 107, 0.18);
-    }
-
-    .passive-income {
+    .avatar {
       position: relative;
-      z-index: 1;
-      margin-top: 8px;
+      display: grid;
+      width: 54px;
+      height: 54px;
+      flex: 0 0 54px;
+      place-items: center;
+      border: 2px solid var(--gold);
+      border-radius: 50%;
+      background: linear-gradient(145deg, #315741, #14251e);
+      font-size: 28px;
+    }
+
+    .avatar::after {
+      position: absolute;
+      top: -9px;
+      right: -4px;
+      content: "🎅";
+      font-size: 20px;
+      transform: rotate(15deg);
+    }
+
+    .profile-info { min-width: 0; flex: 1; }
+    .name { font-size: 16px; font-weight: 750; }
+    .meta { color: var(--muted); font-size: 12px; }
+    .status { color: var(--green); }
+
+    .nav {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0 16px;
+      padding: 6px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: rgba(9, 25, 20, .8);
+    }
+
+    .nav button, .market-tabs button {
+      border: 0;
+      border-radius: 11px;
       color: var(--muted);
+      background: transparent;
+      cursor: pointer;
+      transition: .2s ease;
+    }
+
+    .nav button {
+      padding: 10px 6px;
       font-size: 12px;
     }
 
-    .passive-income span {
-      color: var(--green);
-      font-weight: 800;
+    .nav button.active, .market-tabs button.active {
+      color: var(--white);
+      background: var(--panel-light);
     }
 
-    h2 {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin: 23px 3px 11px;
-      font-size: 16px;
-      font-weight: 850;
-      letter-spacing: -0.2px;
-          }
+    .nav-icon { display: block; margin-bottom: 3px; font-size: 18px; }
 
-    .pack-title,
-    .card-title {
+    .balance {
+      margin-bottom: 22px;
+      padding: 16px;
+      background: linear-gradient(130deg, rgba(29, 62, 45, .96), rgba(16, 37, 31, .96));
+    }
+
+    .balance-top {
       display: flex;
       align-items: center;
+      gap: 12px;
+    }
+
+    .coin {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      place-items: center;
+      border-radius: 50%;
+      color: #271d04;
+      background: linear-gradient(145deg, #ffe891, var(--gold));
+      font-size: 23px;
+      box-shadow: 0 0 18px rgba(212, 175, 55, .2);
+    }
+
+    .label { color: var(--muted); font-size: 13px; }
+    .amount { font-size: 22px; font-weight: 750; }
+    .income { margin-top: 12px; color: var(--green); font-size: 13px; }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+            margin: 0 2px 12px;
+      font-size: 19px;
+      font-weight: 750;
+    }
+
+    .packs { display: grid; gap: 12px; }
+
+    .pack {
+      padding: 15px;
+      background: linear-gradient(150deg, rgba(24, 54, 42, .96), rgba(14, 33, 27, .96));
+    }
+
+    .pack-head {
+      display: flex;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 10px;
     }
 
-    .pack-name {
-      font-size: 15px;
-      font-weight: 800;
-    }
+    .pack h3 { margin: 0; font-size: 17px; }
+    .pack-sub { margin-top: 3px; color: var(--muted); font-size: 12px; }
 
     .price {
-      margin-top: 5px;
-      color: var(--gold);
+      flex: 0 0 auto;
+      color: #f3d46d;
       font-size: 13px;
-      font-weight: 800;
-    }
-
-    .pack-card p {
-      margin: 13px 0 0;
-      color: var(--muted);
-      font-size: 11px;
-      line-height: 1.65;
-    }
-
-    .button {
-      min-height: 41px;
-      padding: 10px 15px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 12px;
-      color: #fff;
-      background: linear-gradient(135deg, #a879ff, #7752de);
-      box-shadow: 0 5px 16px rgba(129, 84, 226, 0.2);
-      font-weight: 800;
-      cursor: pointer;
-      transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
-    }
-
-    .button:hover:not(:disabled) {
-      filter: brightness(1.12);
-      box-shadow: 0 7px 22px rgba(129, 84, 226, 0.32);
-      transform: translateY(-1px);
-    }
-
-    .button:active:not(:disabled) {
-      transform: scale(0.97);
-    }
-
-    .button:disabled {
-      opacity: 0.55;
-      cursor: wait;
-    }
-
-    .button.secondary {
-      border-color: var(--border);
-      color: #e4d8ff;
-      background: linear-gradient(135deg, #302746, #211d32);
-      box-shadow: none;
-    }
-
-    .button.secondary:hover:not(:disabled) {
-      background: #392d52;
-      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.18);
-    }
-
-    .button.small {
-      min-height: 35px;
-      padding: 8px 10px;
-      font-size: 11px;
-    }
-
-    .section-note {
-      margin: -3px 3px 11px;
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .cards-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 11px;
-    }
-
-    .game-card {
-      position: relative;
-      min-width: 0;
-      padding: 12px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-      border-radius: 17px;
-      background:
-        radial-gradient(circle at 100% 0, var(--rank-glow, rgba(168, 121, 255, 0.12)), transparent 52%),
-        linear-gradient(145deg, #211e32, #171624);
-      box-shadow: 0 9px 22px rgba(0, 0, 0, 0.19);
-      transition: transform 0.18s ease, border-color 0.18s ease;
-    }
-
-    .game-card:hover {
-      border-color: rgba(195, 164, 255, 0.48);
-      transform: translateY(-2px);
-    }
-
-    .game-card.rank-0 {
-      --rank-glow: rgba(164, 177, 174, 0.13);
-      border-color: rgba(164, 177, 174, 0.32);
-    }
-
-    .game-card.rank-1 {
-      --rank-glow: rgba(99, 230, 164, 0.13);
-      border-color: rgba(99, 230, 164, 0.34);
-    }
-
-    .game-card.rank-2 {
-      --rank-glow: rgba(94, 177, 255, 0.15);
-      border-color: rgba(94, 177, 255, 0.38);
-    }
-
-    .game-card.rank-3 {
-      --rank-glow: rgba(184, 138, 245, 0.17);
-      border-color: rgba(184, 138, 245, 0.4);
-    }
-
-    .game-card.rank-4 {
-      --rank-glow: rgba(255, 214, 107, 0.15);
-      border-color: rgba(255, 214, 107, 0.4);
-    }
-
-    .game-card.rank-5 {
-      --rank-glow: rgba(255, 112, 150, 0.16);
-      border-color: rgba(255, 112, 150, 0.42);
-    }
-
-    .game-card.rank-6 {
-      --rank-glow: rgba(255, 230, 128, 0.2);
-      border-color: rgba(255, 230, 128, 0.64);
-      box-shadow:
-        0 0 20px rgba(255, 214, 107, 0.08),
-        0 9px 22px rgba(0, 0, 0, 0.19);
-    }
-
-    .rank-name {
-      overflow: hidden;
-      font-size: 13px;
-      font-weight: 850;
-      text-overflow: ellipsis;
+      font-weight: 700;
       white-space: nowrap;
     }
 
-    .card-art {
-      display: block;
+    .open {
       width: 100%;
-      height: 72px;
-      margin: 10px 0;
-      object-fit: contain;
-      image-rendering: pixelated;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 10px;
-      background: rgba(9, 8, 17, 0.46);
+      margin: 13px 0 12px;
+      padding: 11px 14px;
+      border: 0;
+      border-radius: 12px;
+      color: #102117;
+      background: linear-gradient(100deg, #c8edb7, #90d6a4);
+      font-weight: 750;
+      cursor: pointer;
+      transition: transform .15s, filter .15s;
     }
 
-    .empty-art {
-      display: grid;
-      place-items: center;
-      color: #82769f;
-      font-size: 36px;
-    }
+    .open:hover { filter: brightness(1.08); }
+    .open:active { transform: scale(.98); }
 
-    .card-power {
-      margin-bottom: 5px;
-      color: #f3edff;
-      font-size: 12px;
-      font-weight: 800;
-    }
-
-    .card-meta {
-      min-height: 30px;
-            color: var(--muted);
-      font-size: 10px;
-      line-height: 1.5;
-      overflow-wrap: anywhere;
-    }
-
-    .fortune-button {
-      width: 100%;
-      margin-top: 10px;
-    }
-
-    .empty-state {
-      grid-column: 1 / -1;
-      padding: 22px 14px;
-      border: 1px dashed rgba(183, 160, 255, 0.25);
-      border-radius: 15px;
-      color: var(--muted);
-      background: rgba(24, 22, 39, 0.55);
-      text-align: center;
-      font-size: 13px;
-    }
-
-    .nft-row {
-      display: flex;
-      align-items: center;
-      gap: 13px;
-    }
-
-    .nft-preview {
-      display: grid;
-      flex: 0 0 76px;
-      width: 76px;
-      height: 76px;
-      place-items: center;
-      overflow: hidden;
-      border: 1px solid rgba(195, 164, 255, 0.22);
-      border-radius: 15px;
-      background:
-        radial-gradient(circle, rgba(168, 121, 255, 0.15), transparent 72%),
-        #13111e;
-      color: #b8a5e2;
-      font-size: 29px;
-    }
-
-    .nft-preview img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      image-rendering: pixelated;
-    }
-
-    .nft-info {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .nft-info strong {
-      font-size: 13px;
-    }
-
-    .nft-info p {
-      margin: 5px 0 0;
+    .odds-title {
+      margin-bottom: 6px;
       color: var(--muted);
       font-size: 11px;
-      line-height: 1.5;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .odds { display: grid; gap: 5px; }
+
+    .odds-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .035);
+      font-size: 12px;
+    }
+
+    .rank { font-weight: 700; }
+    .rank-d, .rank-c { color: #dbe7df; }
+    .rank-b { color: #9ed9ff; }
+    .rank-a { color: #c6a5ff; }
+    .rank-s { color: #ffd36d; }
+    .rank-ss { color: #ff9c73; }
+    .rank-sss { color: #ff7187; }
+
+    .odds-note {
+      margin-top: 8px;
+      color: #e3c96e;
+      font-size: 11px;
+    }
+
+    .market {
+      margin-top: 20px;
+      padding: 15px;
     }
 
     .market-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 7px;
-      margin-bottom: 13px;
+      padding: 5px;
+      border-radius: 12px;
+      background: rgba(8, 22, 18, .75);
     }
 
-    .tab-button {
-      min-height: 38px;
-      padding: 7px 5px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      color: var(--muted);
-      background: rgba(12, 11, 20, 0.55);
-      cursor: pointer;
-      font-size: 11px;
-      font-weight: 800;
-      transition: color 0.15s, background 0.15s, border-color 0.15s;
-    }
-
-    .tab-button:hover {
-      color: var(--text);
-      border-color: rgba(195, 164, 255, 0.38);
-    }
-
-    .tab-button.active {
-      border-color: rgba(195, 164, 255, 0.6);
-      color: #fff;
-      background: linear-gradient(135deg, #7652c9, #503a91);
-    }
-
-    .market-content {
-      color: var(--muted);
+    .market-tabs button {
+      padding: 9px 5px;
       font-size: 12px;
-      line-height: 1.6;
+    }
+
+    .market-tabs button.active {
+      color: #182014;
+      background: var(--gold);
+      font-weight: 700;
     }
 
     .toast {
       position: fixed;
-      z-index: 5;
-      right: 14px;
+      z-index: 10;
+      right: 16px;
       bottom: 20px;
-      left: 14px;
-      width: fit-content;
-      max-width: min(440px, calc(100% - 28px));
-      margin: 0 auto;
-      padding: 12px 16px;
-      border: 1px solid rgba(195, 164, 255, 0.28);
-      border-radius: 13px;
-      color: #fff;
-      background: rgba(37, 31, 58, 0.96);
-      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4);
+      left: 16px;
+      width: min(448px, calc(100% - 32px));
+      margin: auto;
+      padding: 12px 15px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--white);
+      background: #20392f;
+      box-shadow: 0 8px 24px #0006;
+      text-align: center;
       opacity: 0;
       pointer-events: none;
-      transform: translateY(10px);
-      transition: opacity 0.2s, transform 0.2s;
-      font-size: 12px;
-      text-align: center;
-      backdrop-filter: blur(12px);
+      transform: translateY(12px);
+      transition: .2s ease;
     }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .snowflake {
-      position: fixed;
-      z-index: 0;
-      top: -20px;
-      color: rgba(217, 200, 255, 0.45);
-      pointer-events: none;
-      user-select: none;
-      animation: snow-fall linear infinite;
-    }
-
-    @keyframes snow-fall {
-      to {
-        transform: translate3d(25px, 110vh, 0) rotate(360deg);
-      }
-    }
-
-    @media (max-width: 420px) {
-      body {
-        padding: 17px 12px 38px;
-      }
-
-      .brand {
-        font-size: 20px;
-      }
-
-      .panel {
-        padding: 14px;
-        border-radius: 16px;
-      }
-
-      .balance-panel {
-        padding: 17px;
-      }
-
-      .cards-grid {
-        gap: 9px;
-      }
-
-      .game-card {
-        padding: 10px;
-      }
-
-      .card-art {
-        height: 64px;
-      }
-
-      .badge {
-        padding: 6px 8px;
-        font-size: 10px;
-      }
-    }
-
-    @media (max-width: 340px) {
-      .topline {
-        align-items: flex-start;
-        flex-direction: column;
-      }
-
-      .balance-amount {
-        font-size: 19px;
-      }
-
-      .market-tabs {
-        gap: 5px;
-      }
-
-      .tab-button {
-        font-size: 10px;
-      }
-    }
+    .toast.show { opacity: 1; transform: translateY(0); }
 
     @media (prefers-reduced-motion: reduce) {
-      *,
-      *::before,
-      *::after {
-          animation-duration: 0.01ms !important;
-        transition-duration: 0.01ms !important;
-      }
+      *, *::before, *::after { animation-duration: .01ms !important; }
     }
   </style>
 </head>
-
 <body>
-  <div class="app">
-    <header class="topline">
-      <div class="brand">Cards <span>Pixel</span></div>
-      <div class="badge">Коллекционная игра</div>
-    </header>
+  <div id="snow" aria-hidden="true"></div>
 
-    <main>
-      <section class="panel balance-panel">
-        <div class="balance-row">
-          <span>💰 Баланс</span>
-          <span class="balance-amount"><span id="balance">0</span> монет</span>
+  <main class="app">
+    <div class="content">
+      <header class="profile">
+        <div class="avatar" aria-label="Аватар в новогодней шапке">🧑🏻</div>
+        <div class="profile-info">
+          <div class="name">Cards Pixel</div>
+          <div class="meta">ID: <span id="userId">100001</span></div>
+          <div class="meta status">● В сети</div>
         </div>
-        <div class="passive-income">
-          Пассивный доход: <span id="income">0</span> монет/час
-        </div>
-      </section>
+      </header>
 
-      <h2>🎁 Наборы карт</h2>
-      <section class="panel pack-card">
-        <div class="pack-title">
-          <div>
-            <div class="pack-name">Обычный набор</div>
-            <div class="price">50 монет</div>
-          </div>
-          <button class="button" onclick="openPack()">Открыть</button>
-        </div>
-        <p>
-          Обычная 90% · Необычная 7% · Редкая 2% ·
-          Эпическая 0,99% · Легендарная 0,01%
-        </p>
-      </section>
-
-      <h2>🃏 Мои карточки</h2>
-      <p class="section-note">Улучшай карточки с помощью колеса фортуны.</p>
-      <section id="cards" class="cards-grid"></section>
-
-      <h2>🎨 NFT-генератор</h2>
-      <section class="panel">
-        <div class="nft-row">
-          <div id="nftPreview" class="nft-preview">🖼️</div>
-          <div class="nft-info">
-            <strong>NFT-картинка карточек</strong>
-            <p>Создай картинку — она автоматически появится на всех карточках.</p>
-          </div>
-        </div>
-        <button
-          class="button secondary"
-          style="width:100%; margin-top:13px"
-          onclick="generateNftArt()"
-        >
-          Создать картинку
+      <nav class="nav" aria-label="Основная навигация">
+        <button class="active" data-nav="Магазин">
+          <span class="nav-icon">🎁</span>Магазин
         </button>
-      </section>
+        <button data-nav="Инвентарь">
+          <span class="nav-icon">🎒</span>Инвентарь
+        </button>
+        <button data-nav="Профиль">
+          <span class="nav-icon">👤</span>Профиль
+        </button>
+      </nav>
 
-      <h2>🛒 Маркет</h2>
-      <section class="panel">
-        <div class="market-tabs">
-          <button class="tab-button active" onclick="setMarketTab('local', this)">Локальный</button>
-          <button class="tab-button" onclick="setMarketTab('global', this)">Глобальный</button>
-          <button class="tab-button" onclick="setMarketTab('trade', this)">Обмен</button>
+      <section class="balance">
+        <div class="balance-top">
+          <div class="coin">◉</div>
+          <div>
+            <div class="label">Баланс</div>
+            <div class="amount"><span id="balance">0</span> монет</div>
+          </div>
         </div>
-        <div id="marketContent" class="market-content"></div>
+                <div class="income">↗ Пассивный доход: <b>0 монет/час</b></div>
       </section>
-    </main>
-  </div>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <canvas id="nftCanvas" width="128" height="128" hidden></canvas>
+      <section aria-labelledby="packsTitle">
+        <h2 class="section-heading" id="packsTitle">🎁 Наборы карт</h2>
+        <div class="packs" id="packs"></div>
+      </section>
+
+      <section class="market" aria-labelledby="marketTitle">
+        <h2 class="section-heading" id="marketTitle">🛒 Маркет</h2>
+        <div class="market-tabs">
+          <button class="active" data-market="Локальный">Локальный</button>
+          <button data-market="Глобальный">Глобальный</button>
+          <button data-market="Обмен">Обмен</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
 
   <script>
-    const STORAGE_KEY = "cards-pixel-save-v1";
-
-    const ranks = [
-      { name: "Обычная", min: 10, max: 30, income: 5 },
-      { name: "Необычная", min: 25, max: 50, income: 15 },
-      { name: "Редкая", min: 40, max: 75, income: 35 },
-      { name: "Эпическая", min: 60, max: 100, income: 80 },
-      { name: "Легендарная", min: 90, max: 140, income: 180 },
-      { name: "Мифическая", min: 130, max: 190, income: 400 },
-      { name: "Секретная", min: 180, max: 250, income: 900 }
+    // Измените цены и стартовый баланс под правила вашей игры.
+    const START_BALANCE = 0;
+    const PACKS = [
+      { name: "Обычный набор", description: "Карты разных рангов", price: 1000 },
+      { name: "Редкий набор", description: "Премиальный набор карт", price: 5000 }
     ];
 
-    const upgradeChances = [10, 20, 30, 40, 50, 60];
+    // Вероятности и доходы указаны по данным из требований.
+    // Их сумма — 45%; полную таблицу выпадения нужно уточнить перед запуском.
+    const RANKS = [
+      { rank: "D", chance: "22%", income: "12 000", css: "rank-d" },
+      { rank: "C", chance: "12%", income: "24 000", css: "rank-c" },
+      { rank: "B", chance: "6%", income: "48 000", css: "rank-b" },
+      { rank: "A", chance: "3%", income: "96 000", css: "rank-a" },
+      { rank: "S", chance: "1,3%", income: "196 000", css: "rank-s" },
+      { rank: "SS", chance: "0,5%", income: "362 000", css: "rank-ss" },
+      { rank: "SSS", chance: "0,20%", income: "1 000 000", css: "rank-sss" }
+    ];
 
-    function makeId() {
-      return "card-" + Math.random().toString(36).slice(2, 10);
-    }
+    const balance = START_BALANCE;
+    document.querySelector("#balance").textContent = balance.toLocaleString("ru-RU");
 
-    function newState() {
-      return {
-        balance: 266,
-        cards: [
-          { id: makeId(), rank: 0, power: 20 }
-        ],
-        nftSkin: "",
-        lastTick: Date.now()
-      };
-    }
+    const packsRoot = document.querySelector("#packs");
+    PACKS.forEach((pack, index) => {
+      const rows = RANKS.map(item => `
+        <div class="odds-row">
+          <span class="rank ${item.css}">${item.rank} <span style="color:#9aada4;font-weight:400">· ${item.income}/ч</span></span>
+          <b>${item.chance}</b>
+        </div>
+      `).join("");
 
-    function loadState() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-
-        if (!saved || typeof saved !== "object") {
-          return newState();
-        }
-
-        return {
-          balance: Number.isFinite(saved.balance) ? saved.balance : 266,
-          cards: Array.isArray(saved.cards) ? saved.cards : [],
-          nftSkin: typeof saved.nftSkin === "string" ? saved.nftSkin : "",
-          lastTick: Number.isFinite(saved.lastTick) ? saved.lastTick : Date.now()
-        };
-      } catch {
-        return newState();
-      }
-    }
-
-    let state = loadState();
-
-    if (!state.nftSkin) state.nftSkin = "";
+      const card = document.createElement("article");
+      card.className = "pack";
+      card.innerHTML = `
+        <div class="pack-head">
+          <div>
+            <h3>${pack.name}</h3>
+            <div class="pack-sub">${pack.description}</div>
+          </div>
+          <div class="price">🪙 ${pack.price.toLocaleString("ru-RU")}</div>
+        </div>
+        <button class="open" type="button" data-pack="${index}">Открыть</button>
+        <div class="odds-title">Шансы и пассивный доход</div>
+        <div class="odds">${rows}</div>
+        <div class="odds-note">Известные шансы: 45%. Остальные вероятности не заданы.</div>
+      `;
+      packsRoot.append(card);
+    });
 
     let toastTimer;
-    let marketTab = "local";
-
-    function save() {
-      try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (error) {
-        console.warn("Не удалось сохранить игру:", error);
-      }
-    }
-
-    function getIncomePerHour() {
-      return state.cards.reduce((total, card) => {
-        const rank = ranks[card.rank];
-        return total + (rank ? rank.income : 0);
-      }, 0);
-    }
-
-    function accrueIncome() {
-      const now = Date.now();
-      const previous = Number.isFinite(state.lastTick) ? state.lastTick : now;
-      const elapsedSeconds = Math.max(0, (now - previous) / 1000);
-
-      state.balance += getIncomePerHour() * elapsedSeconds / 3600;
-      state.lastTick = now;
-    }
-
-    function formatNumber(value) {
-      return Math.floor(value).toLocaleString("ru-RU");
-    }
-
-    function escapeHtml(value) {
-      return String(value).replace(/[&<>"']/g, character => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-      })[character]);
-    }
-
     function showToast(message) {
-      const toast = document.getElementById("toast");
+      const toast = document.querySelector("#toast");
       toast.textContent = message;
       toast.classList.add("show");
-
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
     }
 
-    function cardHtml(card) {
-      const rank = ranks[card.rank] || ranks[0];
-      const chance = upgradeChances[card.rank];
-
-      const art = state.nftSkin
-        ? `<img class="card-art" src="${state.nftSkin}" alt="NFT-изображение карточки">`
-        : `<div class="card-art empty-art" aria-label="Картинка не создана">🃏</div>`;
-
-      const fortuneButton = chance === undefined
-        ? `<button class="button secondary small fortune-button" disabled>
-             Максимальный ранг
-           </button>`
-        : `<button class="button small fortune-button"
-             onclick="upgradeCard('${escapeHtml(card.id)}', this)">
-             🎡 Колесо фортуны — ${chance}%
-           </button>`;
-
-      return `
-        <article class="game-card rank-${card.rank}">
-          <div class="card-title">
-            <span class="rank-name">${escapeHtml(rank.name)}</span>
-          </div>
-          ${art}
-          <div class="card-power">⚡ Сила: ${formatNumber(card.power)}</div>
-          <div class="card-meta">
-            ${rank.income} монет/ч<br>
-            ID: ${escapeHtml(card.id)}
-          </div>
-          ${fortuneButton}
-        </article>
-      `;
-    }
-
-    function renderCards() {
-      const container = document.getElementById("cards");
-
-      if (state.cards.length === 0) {
-        container.innerHTML = `
-          <div class="empty-state">
-            Карточек пока нет. Открой набор, чтобы получить первую.
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = state.cards.map(cardHtml).join("");
-    }
-
-    function renderMarket() {
-      const messages = {
-        local: "Локальный маркет готов. Здесь отображаются карточки этой игры.",
-        global: "Глобальный маркет пока недоступен: для него нужен сервер и подключение игроков.",
-        trade: "Обмен карточками появится после подключения аккаунтов игроков."
-      };
-
-      document.getElementById("marketContent").textContent = messages[marketTab];
-    }
-
-    function render() {
-      accrueIncome();
-
-      document.getElementById("balance").textContent = formatNumber(state.balance);
-      document.getElementById("income").textContent = formatNumber(getIncomePerHour());
-
-      document.getElementById("nftPreview").innerHTML = state.nftSkin
-        ? `<img src="${state.nftSkin}" alt="Текущая NFT-картинка">`
-        : "🖼️";
-
-      renderCards();
-      renderMarket();
-      save();
-    }
-
-    function getRandomRank() {
-      const roll = Math.random() * 100;
-
-      if (roll < 90) return 0;
-      if (roll < 97) return 1;
-      if (roll < 99) return 2;
-      if (roll < 99.99) return 3;
-      return 4;
-    }
-
-    window.openPack = function() {
-      accrueIncome();
-
-      if (state.balance < 50) {
-        save();
-            showToast("Недостаточно монет для открытия набора.");
-        return;
-      }
-
-      state.balance -= 50;
-
-      const rankIndex = getRandomRank();
-      const rank = ranks[rankIndex];
-      const power = Math.floor(
-        rank.min + Math.random() * (rank.max - rank.min + 1)
-      );
-
-      state.cards.push({
-        id: makeId(),
-        rank: rankIndex,
-        power
-      });
-
-      render();
-      showToast(`В наборе выпала карточка: ${rank.name}!`);
-    };
-
-    window.upgradeCard = function(id, button) {
-      accrueIncome();
-
-      const index = state.cards.findIndex(card => card.id === id);
-
-      if (index < 0) {
-        showToast("Карточка не найдена.");
-        return;
-      }
-
-      const card = state.cards[index];
-
-      if (card.rank >= ranks.length - 1) {
-        showToast("Секретная карточка уже максимального ранга.");
-        return;
-      }
-
-      const chance = upgradeChances[card.rank];
-
-      if (button) {
-        button.disabled = true;
-        button.textContent = "🎡 Колесо крутится...";
-      }
-
-      setTimeout(() => {
-        const currentIndex = state.cards.findIndex(item => item.id === id);
-
-        if (currentIndex < 0) {
-          showToast("Карточка больше не найдена.");
-          render();
-          return;
-        }
-
-        const success = Math.random() * 100 < chance;
-
-        if (success) {
-          const nextRankIndex = state.cards[currentIndex].rank + 1;
-          const nextRank = ranks[nextRankIndex];
-
-          const power = Math.floor(
-            nextRank.min +
-            Math.random() ** 2 * (nextRank.max - nextRank.min + 1)
-          );
-
-          state.cards[currentIndex] = {
-            ...state.cards[currentIndex],
-            rank: nextRankIndex,
-            power
-          };
-
-          save();
-          render();
-          showToast(`🎉 Удача! Карточка стала: ${nextRank.name}.`);
+    document.addEventListener("click", event => {
+      const packButton = event.target.closest("[data-pack]");
+      if (packButton) {
+        const pack = PACKS[Number(packButton.dataset.pack)];
+        if (balance < pack.price) {
+          showToast(`Недостаточно монет. Нужно: ${pack.price.toLocaleString("ru-RU")}.`);
         } else {
-          save();
-          render();
-          showToast(
-            `Не повезло. Карточка сохранена. Шанс повышения был ${chance}%.`
-          );
+          showToast("Для открытия набора сначала настройте полные шансы выпадения.");
         }
-      }, 900);
-    };
-
-    window.generateNftArt = function() {
-      const nftCanvas = document.getElementById("nftCanvas");
-      const context = nftCanvas.getContext("2d");
-      const size = nftCanvas.width;
-
-      const palettes = [
-        ["#142d28", "#25a56c", "#f4d03f", "#d9f2e7"],
-        ["#17253c", "#4c8de0", "#b88af5", "#f4e7ff"],
-        ["#35231c", "#e87945", "#f3c65b", "#fff0ca"],
-        ["#261a36", "#9a54d6", "#f0649a", "#ffe0f0"]
-      ];
-
-      const palette = palettes[Math.floor(Math.random() * palettes.length)];
-
-      context.clearRect(0, 0, size, size);
-      context.fillStyle = palette[0];
-      context.fillRect(0, 0, size, size);
-
-      for (let i = 0; i < 70; i++) {
-        context.fillStyle = palette[1];
-        context.globalAlpha = 0.2 + Math.random() * 0.55;
-
-        const block = 4 + Math.floor(Math.random() * 13);
-        const x = Math.floor(Math.random() * (size / block)) * block;
-        const y = Math.floor(Math.random() * (size / block)) * block;
-
-        context.fillRect(x, y, block, block);
       }
 
-      context.globalAlpha = 1;
-
-      context.fillStyle = palette[2];
-      context.fillRect(40, 24, 48, 12);
-      context.fillRect(28, 36, 72, 12);
-      context.fillRect(20, 48, 88, 28);
-      context.fillRect(28, 76, 72, 12);
-      context.fillRect(40, 88, 48, 12);
-      context.fillRect(52, 100, 24, 8);
-
-      context.fillStyle = palette[3];
-      context.fillRect(40, 40, 12, 12);
-      context.fillRect(52, 52, 12, 12);
-      context.fillRect(76, 40, 12, 12);
-
-      context.strokeStyle = "rgba(255,255,255,0.7)";
-      context.lineWidth = 4;
-      context.strokeRect(5, 5, size - 10, size - 10);
-
-      state.nftSkin = nftCanvas.toDataURL("image/png");
-      save();
-      render();
-      showToast("NFT-картинка создана и применена ко всем карточкам.");
-    };
-
-    window.setMarketTab = function(tab, button) {
-      marketTab = tab;
-
-      document.querySelectorAll(".tab-button").forEach(item => {
-        item.classList.toggle("active", item === button);
-      });
-    
-      renderMarket();
-    };
-
-    function createSnow() {
-      for (let i = 0; i < 18; i++) {
-        const flake = document.createElement("span");
-        flake.className = "snowflake";
-        flake.textContent = "❄";
-        flake.style.left = Math.random() * 100 + "vw";
-        flake.style.opacity = (0.2 + Math.random() * 0.45).toFixed(2);
-        flake.style.fontSize = (8 + Math.random() * 12) + "px";
-        flake.style.animationDuration = (9 + Math.random() * 13) + "s";
-        flake.style.animationDelay = (-Math.random() * 20) + "s";
-        document.body.appendChild(flake);
+      const navButton = event.target.closest("[data-nav]");
+      if (navButton) {
+        document.querySelectorAll(".nav button").forEach(button =>
+          button.classList.toggle("active", button === navButton)
+        );
+        showToast(`Раздел «${navButton.dataset.nav}»`);
       }
-    }
 
-    setInterval(() => {
-      accrueIncome();
-      document.getElementById("balance").textContent = formatNumber(state.balance);
-      document.getElementById("income").textContent = formatNumber(getIncomePerHour());
-      save();
-    }, 1000);
-
-    window.addEventListener("beforeunload", () => {
-      accrueIncome();
-      save();
+      const marketButton = event.target.closest("[data-market]");
+      if (marketButton) {
+        document.querySelectorAll(".market-tabs button").forEach(button =>
+                    button.classList.toggle("active", button === marketButton)
+        );
+        showToast(`Маркет: ${marketButton.dataset.market}`);
+      }
     });
 
-    createSnow();
-    render();
+    // Лёгкий декоративный снег без внешних библиотек.
+    const snow = document.querySelector("#snow");
+    for (let i = 0; i < 32; i++) {
+      const flake = document.createElement("span");
+      flake.className = "flake";
+      flake.textContent = Math.random() > .5 ? "•" : "❄";
+      flake.style.left = `${Math.random() * 100}%`;
+      flake.style.fontSize = `${7 + Math.random() * 10}px`;
+      flake.style.opacity = `${.25 + Math.random() * .65}`;
+      flake.style.animationDuration = `${8 + Math.random() * 12}s`;
+      flake.style.animationDelay = `${-Math.random() * 18}s`;
+      snow.append(flake);
+    }
   </script>
 </body>
 </html>
