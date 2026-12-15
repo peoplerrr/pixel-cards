@@ -168,7 +168,6 @@
     .card button { min-height: 32px; padding: 5px; font-size: 12px; }
         .price { color: var(--gold); font-weight: 750; }
     .status { min-height: 22px; padding: 3px 12px; color: var(--gold); }
-
     .market-panel[hidden] { display: none; }
 
     .meter {
@@ -182,6 +181,57 @@
     .meter > div {
       height: 100%;
       background: linear-gradient(90deg, #39bd82, #c7f28b);
+    }
+
+    /* Колесо фортуны */
+    .wheel-stage {
+      display: none;
+      position: relative;
+      width: 190px;
+      height: 190px;
+      margin: 22px auto;
+    }
+
+    .wheel-stage.visible { display: block; }
+
+    .fortune-wheel {
+      width: 190px;
+      height: 190px;
+      border: 7px solid #ffe47b;
+      border-radius: 50%;
+      background: conic-gradient(
+        #39d98a 0deg var(--success-angle, 36deg),
+        #df5261 var(--success-angle, 36deg) 360deg
+      );
+      box-shadow: 0 0 24px #ffdc7966;
+      transform: rotate(0deg);
+    }
+
+    .fortune-wheel.spinning {
+      animation: fortune-spin 3s cubic-bezier(.12, .72, .18, 1) forwards;
+    }
+
+    @keyframes fortune-spin {
+      to { transform: rotate(var(--spin-to)); }
+    }
+
+    .wheel-pointer {
+      position: absolute;
+      z-index: 1;
+      top: -13px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #fff;
+      font-size: 26px;
+      text-shadow: 0 2px 6px #000;
+    }
+
+    .wheel-legend {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 8px;
+      font-size: 12px;
     }
 
     @media (max-width: 480px) {
@@ -265,13 +315,13 @@
       <div id="trade-market" class="market-panel" hidden>
         <div class="panel">
           <h3>Предложить обмен</h3>
-          <form id="trade-form" class="row">
+                    <form id="trade-form" class="row">
             <input id="target-id" placeholder="ID игрока" required>
             <select id="offer-card" required aria-label="Ваша карта"></select>
             <input id="wanted-card" placeholder="ID карты, которую хотите" required>
             <button>Отправить</button>
           </form>
-          <p class="small">Прототип принимает обмены только между профилями, доступными в этом браузере.</p>
+          <p class="small">В прототипе обмен доступен только между профилями в этом браузере.</p>
         </div>
         <div class="panel">
           <h3>Входящие предложения</h3>
@@ -296,7 +346,7 @@
       <div class="panel">
         <h2>⏱ Сбор карт</h2>
         <p id="collect-info"></p>
-                <div class="meter"><div id="collect-progress"></div></div>
+        <div class="meter"><div id="collect-progress"></div></div>
         <button id="collect-button">Собрать карты</button>
       </div>
 
@@ -308,6 +358,16 @@
       <div class="panel">
         <h2>🎡 Улучшение карты</h2>
         <p class="small">Шанс успеха: 10% → 20% → 30% → 40% → 50% → 60% → 70%.</p>
+
+        <div id="wheel-stage" class="wheel-stage" aria-live="polite">
+          <div class="wheel-pointer">▼</div>
+          <div id="fortune-wheel" class="fortune-wheel"></div>
+          <div class="wheel-legend">
+            <span>🟢 Улучшение</span>
+            <span>🔴 Неудача</span>
+          </div>
+        </div>
+
         <div id="upgrade-cards" class="grid"></div>
       </div>
     </section>
@@ -334,12 +394,14 @@
   </main>
 
   <script>
-    // Снегопад
+    // Новогодний снегопад
     (() => {
       const canvas = document.querySelector("#snow");
       const ctx = canvas.getContext("2d");
       let flakes = [];
-      let w = 0, h = 0, raf;
+      let w = 0;
+      let h = 0;
+      let raf;
 
       function resize() {
         const dpr = Math.min(devicePixelRatio || 1, 2);
@@ -348,48 +410,60 @@
         canvas.width = w * dpr;
         canvas.height = h * dpr;
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        flakes = Array.from({ length: Math.min(110, Math.floor(w / 6)) }, () => ({
-          x: Math.random() * w,
-          y: Math.random() * h,
-          r: Math.random() * 2 + .6,
-          v: Math.random() * 1 + .4,
-          drift: Math.random() * .7 - .35
-        }));
+
+        flakes = Array.from(
+          { length: Math.min(110, Math.floor(w / 6)) },
+          () => ({
+            x: Math.random() * w,
+            y: Math.random() * h,
+            r: Math.random() * 2 + .6,
+            v: Math.random() + .4,
+            drift: Math.random() * .7 - .35
+          })
+        );
       }
 
       function draw() {
         ctx.clearRect(0, 0, w, h);
+
         for (const f of flakes) {
           ctx.beginPath();
           ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
           ctx.fillStyle = "rgba(245,255,255,.8)";
           ctx.fill();
+
           f.y += f.v;
           f.x += f.drift + Math.sin(f.y / 35) * .2;
-          if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
+
+          if (f.y > h + 5) {
+            f.y = -5;
+            f.x = Math.random() * w;
+          }
           if (f.x < -5) f.x = w + 5;
           if (f.x > w + 5) f.x = -5;
         }
+
         raf = requestAnimationFrame(draw);
       }
 
       resize();
       draw();
       addEventListener("resize", resize);
+
       document.addEventListener("visibilitychange", () => {
         if (document.hidden) cancelAnimationFrame(raf);
-        else draw();
+                else draw();
       });
     })();
 
     const RANKS = [
-      { name: "Обычная",     color: "#ffffff", min: 1,    max: 50,    income: 50,   sell: 40 },
-      { name: "Необычная",   color: "#35dc78", min: 51,   max: 200,   income: 250,  sell: 80 },
-      { name: "Редкая",      color: "#4b9cff", min: 201,  max: 500,   income: 500,  sell: 160 },
-      { name: "Эпическая",   color: "#bd77ff", min: 501,  max: 1000,  income: 700,  sell: 320 },
-      { name: "Легендарная", color: "#ffe24a", min: 1001, max: 2000,  income: 1000, sell: 640 },
-      { name: "Мифическая",  color: "#ffae37", min: 2001, max: 5000,  income: 2000, sell: 1000 },
-      { name: "Секретная",   color: "#050505", min: 5001, max: 20000, income: 5000, sell: 1488 }
+      { name: "Обычная", color: "#ffffff", min: 1, max: 50, income: 50, sell: 40 },
+      { name: "Необычная", color: "#35dc78", min: 51, max: 200, income: 250, sell: 80 },
+      { name: "Редкая", color: "#4b9cff", min: 201, max: 500, income: 500, sell: 160 },
+      { name: "Эпическая", color: "#bd77ff", min: 501, max: 1000, income: 700, sell: 320 },
+      { name: "Легендарная", color: "#ffe24a", min: 1001, max: 2000, income: 1000, sell: 640 },
+      { name: "Мифическая", color: "#ffae37", min: 2001, max: 5000, income: 2000, sell: 1000 },
+      { name: "Секретная", color: "#050505", min: 5001, max: 20000, income: 5000, sell: 1488 }
     ];
 
     const PACKS = [
@@ -410,20 +484,27 @@
     const SAVE_KEY = "cards-pixel-winter-v1";
     const SHARED_KEY = "cards-pixel-shared-v1";
     const now = () => Date.now();
-    const $ = s => document.querySelector(s);
+    const $ = selector => document.querySelector(selector);
+
+    let spinningCardId = null;
+    let ratingType = "wins";
 
     function newId() {
-      return crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`;
+      return crypto.randomUUID
+        ? crypto.randomUUID()
+        : `${Date.now()}-${Math.random()}`;
     }
 
     function loadGame() {
       try {
         const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
-                if (saved) return saved;
+        if (saved) return saved;
       } catch {}
 
       const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
-      const id = tgUser?.id ? String(tgUser.id) : `local-${Math.floor(Math.random() * 900000 + 100000)}`;
+      const id = tgUser?.id
+        ? String(tgUser.id)
+        : `local-${Math.floor(Math.random() * 900000 + 100000)}`;
 
       return {
         player: {
@@ -444,7 +525,6 @@
     }
 
     let game = loadGame();
-    let ratingType = "wins";
 
     function save() {
       localStorage.setItem(SAVE_KEY, JSON.stringify(game));
@@ -452,7 +532,10 @@
 
     function shared() {
       try {
-        return JSON.parse(localStorage.getItem(SHARED_KEY)) || { listings: [], trades: [] };
+        return JSON.parse(localStorage.getItem(SHARED_KEY)) || {
+          listings: [],
+          trades: []
+        };
       } catch {
         return { listings: [], trades: [] };
       }
@@ -469,22 +552,20 @@
     }
 
     function rankIndex(name) {
-      return RANKS.findIndex(r => r.name === name);
+      return RANKS.findIndex(rank => rank.name === name);
     }
 
-    // Случайное число смещено к меньшим значениям:
-    // чем выше мощность внутри диапазона, тем ниже шанс.
+    // Значения мощности смещены к нижней границе диапазона.
     function weightedPower(rank) {
-      const r = RANKS[rank];
-      const t = Math.pow(Math.random(), 2.4);
-      return Math.floor(r.min + t * (r.max - r.min + 1));
+      const item = RANKS[rank];
+      const value = Math.pow(Math.random(), 2.4);
+      return Math.floor(item.min + value * (item.max - item.min + 1));
     }
 
     function makeCard(rank) {
-      const r = RANKS[rank];
       return {
         id: newId(),
-        rank: r.name,
+        rank: RANKS[rank].name,
         power: weightedPower(rank),
         createdAt: now()
       };
@@ -495,6 +576,7 @@
         notify("Инвентарь заполнен. Продай карты или увеличь хранилище.");
         return false;
       }
+
       game.cards.push(card);
       return true;
     }
@@ -517,7 +599,8 @@
     function accrueIncome() {
       const player = game.player;
       const elapsed = Math.max(0, now() - player.lastIncome);
-      const earned = elapsed / 3600000 * getIncomePerHour();
+            const earned = elapsed / 3600000 * getIncomePerHour();
+
       if (earned >= 1) {
         player.coins += earned;
         player.lastIncome = now();
@@ -526,17 +609,23 @@
 
     function weightedRank(odds) {
       let roll = Math.random() * 100;
+
       for (const [rank, chance] of odds) {
         roll -= chance;
         if (roll < 0) return rank;
       }
+
       return odds[odds.length - 1][0];
     }
 
     function escapeHtml(value) {
-      return String(value ?? "").replace(/[&<>"']/g, c => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      })[c]);
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      })[char]);
     }
 
     function cardHTML(card, controls = "") {
@@ -544,12 +633,13 @@
       const color = RANKS[index]?.color || "#fff";
       const secret = card.rank === "Секретная" ? "secret" : "";
 
-      return `<article class="card ${secret}" style="--rank-color:${color}">
-        <span class="rank">${escapeHtml(card.rank)}</span>
-        <strong>${escapeHtml(card.rank)} карта</strong>
-        <span class="small">Мощность: ${Number(card.power)}</span>
-        ${controls}
-      </article>`;
+      return `
+        <article class="card ${secret}" style="--rank-color:${color}">
+          <span class="rank">${escapeHtml(card.rank)}</span>
+          <strong>${escapeHtml(card.rank)} карта</strong>
+          <span class="small">Мощность: ${Number(card.power)}</span>
+          ${controls}
+        </article>`;
     }
 
     function upgradeCost(base, multiplier, level) {
@@ -560,12 +650,17 @@
       accrueIncome();
       save();
 
-      const p = game.player;
-      $("#avatar").src = p.avatar || "data:image/svg+xml," + encodeURIComponent(
+      const player = game.player;
+
+      $("#avatar").src = player.avatar || "data:image/svg+xml," +
+        encodeURIComponent(
           '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#24564a"/><text x="50" y="67" font-size="58" text-anchor="middle">🎄</text></svg>'
-      );
-      $("#player-summary").textContent = `${p.nick} · ID: ${p.id}`;
-      $("#coins").textContent = `${Math.floor(p.coins).toLocaleString()} монет`;
+        );
+
+      $("#player-summary").textContent =
+        `${player.nick} · ID: ${player.id}`;
+      $("#coins").textContent =
+        `${Math.floor(player.coins).toLocaleString()} монет`;
       $("#income").textContent = getIncomePerHour().toLocaleString();
 
       $("#packs").innerHTML = PACKS.map(pack => `
@@ -575,36 +670,49 @@
             <span class="price">${pack.price} монет</span>
             <button data-action="pack" data-id="${pack.id}">Открыть</button>
           </div>
-          <p class="small">${pack.odds.map(([i, chance]) => `${RANKS[i].name} ${chance}%`).join(" · ")}</p>
+          <p class="small">
+            ${pack.odds.map(([index, chance]) =>
+              `${RANKS[index].name} ${chance}%`).join(" · ")}
+          </p>
         </div>
       `).join("");
 
-      const options = game.cards.map(c =>
-        `<option value="${escapeHtml(c.id)}">${escapeHtml(c.rank)} · ${c.power} силы</option>`
-      ).join("") || '<option value="">Нет карт</option>';
+      const options = game.cards.map(card => `
+        <option value="${escapeHtml(card.id)}">
+          ${escapeHtml(card.rank)} · ${card.power} силы
+        </option>
+      `).join("") || '<option value="">Нет карт</option>';
 
       $("#list-card").innerHTML = options;
       $("#offer-card").innerHTML = options;
 
       $("#storage-count").textContent =
-        `${game.cards.length} / ${p.capacity} мест`;
+        `${game.cards.length} / ${player.capacity} мест`;
 
       $("#cards").innerHTML = game.cards.length
-        ? game.cards.map(c => cardHTML(c)).join("")
+        ? game.cards.map(card => cardHTML(card)).join("")
         : '<p class="muted">Пока нет карт. Забери бесплатную карту после окончания таймера.</p>';
 
       $("#local-cards").innerHTML = game.cards.length
-        ? game.cards.map(c => {
-            const price = RANKS[rankIndex(c.rank)].sell;
-            return cardHTML(c, `<span class="price">${price} монет</span>
-              <button data-action="sell-local" data-id="${c.id}">Продать системе</button>`);
+        ? game.cards.map(card => {
+            const price = RANKS[rankIndex(card.rank)].sell;
+            return cardHTML(card, `
+              <span class="price">${price} монет</span>
+              <button data-action="sell-local" data-id="${escapeHtml(card.id)}">
+                Продать системе
+              </button>
+            `);
           }).join("")
         : '<p class="muted">Нет карт для продажи.</p>';
 
       $("#upgrade-cards").innerHTML = game.cards.length
-        ? game.cards.map(c => cardHTML(c,
-            `<button data-action="upgrade-card" data-id="${c.id}">🎡 Испытать удачу</button>`
-          )).join("")
+        ? game.cards.map(card => cardHTML(card, `
+            <button data-action="upgrade-card"
+                    data-id="${escapeHtml(card.id)}"
+                    ${spinningCardId ? "disabled" : ""}>
+              🎡 Испытать удачу
+            </button>
+          `)).join("")
         : '<p class="muted">Сначала собери или купи карту.</p>';
 
       renderUpgrades();
@@ -612,52 +720,58 @@
       renderMarkets();
       renderProfile();
       renderRating();
-    }
+  }
+        function renderUpgrades() {
+      const player = game.player;
 
-    function renderUpgrades() {
-      const p = game.player;
       const items = [
         {
           key: "collectLevel",
           title: "−1 минута сбора",
           desc: "Уменьшает время ожидания. Максимум: 50 уровней.",
-          max: 50, mult: 2,
-          level: p.collectLevel
+          max: 50,
+          mult: 2,
+          level: player.collectLevel
         },
         {
           key: "amountLevel",
           title: "+1 карта за сбор",
           desc: "Увеличивает количество карт за одно получение. Максимум: 50 уровней.",
-          max: 50, mult: 3,
-          level: p.amountLevel
+          max: 50,
+          mult: 3,
+          level: player.amountLevel
         },
         {
           key: "storageLevel",
           title: "+100 мест в инвентаре",
           desc: "Начальная вместимость — 100. Максимум — 1000 мест.",
-          max: 9, mult: 5,
-          level: p.storageLevel
+          max: 9,
+          mult: 5,
+          level: player.storageLevel
         }
       ];
 
       $("#upgrades").innerHTML = items.map(item => {
         const price = upgradeCost(100, item.mult, item.level);
         const disabled = item.level >= item.max ||
-          (item.key === "storageLevel" && p.capacity >= 1000);
+          (item.key === "storageLevel" && player.capacity >= 1000);
 
-        return `<div class="panel">
-          <div class="row between">
-            <strong>${item.title}</strong>
-            <span class="small">Уровень ${item.level}/${item.max}</span>
-          </div>
-          <p class="small">${item.desc}</p>
-          <div class="row between">
-            <span class="price">${price.toLocaleString()} монет</span>
-            <button data-action="buy-upgrade" data-key="${item.key}" ${disabled ? "disabled" : ""}>
-              Улучшить
-            </button>
-          </div>
-        </div>`;
+        return `
+          <div class="panel">
+            <div class="row between">
+              <strong>${item.title}</strong>
+              <span class="small">Уровень ${item.level}/${item.max}</span>
+            </div>
+            <p class="small">${item.desc}</p>
+            <div class="row between">
+              <span class="price">${price.toLocaleString()} монет</span>
+              <button data-action="buy-upgrade"
+                      data-key="${item.key}"
+                      ${disabled ? "disabled" : ""}>
+                Улучшить
+              </button>
+            </div>
+          </div>`;
       }).join("");
     }
 
@@ -667,7 +781,7 @@
       const remaining = Math.max(0, duration - elapsed);
       const ready = remaining === 0;
       const minutes = Math.floor(remaining / 60000);
-          const seconds = Math.floor((remaining % 60000) / 1000);
+      const seconds = Math.floor((remaining % 60000) / 1000);
       const room = game.player.capacity - game.cards.length;
 
       $("#collect-info").textContent = ready
@@ -675,8 +789,11 @@
         : `Следующий сбор через ${minutes} мин. ${seconds} сек.`;
 
       $("#collect-button").disabled = !ready || room <= 0;
-      $("#collect-button").textContent = room <= 0 ? "Инвентарь заполнен" : "Собрать карты";
-      $("#collect-progress").style.width = `${Math.min(100, elapsed / duration * 100)}%`;
+      $("#collect-button").textContent =
+        room <= 0 ? "Инвентарь заполнен" : "Собрать карты";
+
+      $("#collect-progress").style.width =
+        `${Math.min(100, elapsed / duration * 100)}%`;
     }
 
     function renderMarkets() {
@@ -684,45 +801,66 @@
 
       $("#listings").innerHTML = data.listings.length
         ? data.listings.map(item => `
-            <div class="card" style="--rank-color:${RANKS[rankIndex(item.card.rank)]?.color || "#fff"}">
+            <div class="card"
+                 style="--rank-color:${RANKS[rankIndex(item.card.rank)]?.color || "#fff"}">
               <span class="rank">${escapeHtml(item.card.rank)}</span>
               <strong>Карта игрока</strong>
               <span class="small">Сила: ${item.card.power}</span>
               <span class="small">Продавец: ${escapeHtml(item.sellerNick)}</span>
               <span class="price">${Number(item.price).toLocaleString()} монет</span>
-              <button data-action="buy-listing" data-id="${item.id}">Купить</button>
+              <button data-action="buy-listing" data-id="${escapeHtml(item.id)}">
+                Купить
+              </button>
             </div>
           `).join("")
         : '<p class="muted">Объявлений пока нет.</p>';
 
-      const incoming = data.trades.filter(t => t.targetId === String(game.player.id) && t.status === "ожидает");
-      const outgoing = data.trades.filter(t => t.senderId === String(game.player.id));
+      const incoming = data.trades.filter(trade =>
+        trade.targetId === String(game.player.id) &&
+        trade.status === "ожидает"
+      );
+
+      const outgoing = data.trades.filter(trade =>
+        trade.senderId === String(game.player.id)
+      );
 
       $("#incoming-trades").innerHTML = incoming.length
-        ? incoming.map(t => `<div class="panel">
-            <p>Игрок ${escapeHtml(t.senderNick)} предлагает карту ${escapeHtml(t.offerCard.rank)}
-            и хочет карту с ID <code>${escapeHtml(t.wantedCardId)}</code>.</p>
-            <div class="row">
-              <button data-action="accept-trade" data-id="${t.id}">Принять</button>
-              <button data-action="reject-trade" data-id="${t.id}">Отклонить</button>
+        ? incoming.map(trade => `
+            <div class="panel">
+              <p>
+                Игрок ${escapeHtml(trade.senderNick)} предлагает карту
+                ${escapeHtml(trade.offerCard.rank)} и хочет карту с ID
+                <code>${escapeHtml(trade.wantedCardId)}</code>.
+              </p>
+              <div class="row">
+                              <button data-action="accept-trade" data-id="${escapeHtml(trade.id)}">
+                  Принять
+                </button>
+                <button data-action="reject-trade" data-id="${escapeHtml(trade.id)}">
+                  Отклонить
+                </button>
+              </div>
             </div>
-          </div>`).join("")
+          `).join("")
         : '<p class="muted">Входящих предложений нет.</p>';
 
       $("#outgoing-trades").innerHTML = outgoing.length
-        ? outgoing.map(t => `<p>${escapeHtml(t.targetId)} · ${escapeHtml(t.status)}</p>`).join("")
+        ? outgoing.map(trade =>
+            `<p>${escapeHtml(trade.targetId)} · ${escapeHtml(trade.status)}</p>`
+          ).join("")
         : '<p class="muted">Исходящих предложений нет.</p>';
     }
 
     function renderProfile() {
-      const p = game.player;
+      const player = game.player;
+
       $("#profile-details").innerHTML = `
-        <p><strong>Ник:</strong> ${escapeHtml(p.nick)}</p>
-        <p><strong>Личный ID:</strong> <code>${escapeHtml(p.id)}</code></p>
-        <p><strong>Монеты:</strong> ${Math.floor(p.coins).toLocaleString()}</p>
-        <p><strong>Победы:</strong> ${p.wins}</p>
+        <p><strong>Ник:</strong> ${escapeHtml(player.nick)}</p>
+        <p><strong>Личный ID:</strong> <code>${escapeHtml(player.id)}</code></p>
+        <p><strong>Монеты:</strong> ${Math.floor(player.coins).toLocaleString()}</p>
+        <p><strong>Победы:</strong> ${player.wins}</p>
         <p><strong>Карт:</strong> ${game.cards.length}</p>
-        <p><strong>Хранилище:</strong> ${game.cards.length} / ${p.capacity}</p>
+        <p><strong>Хранилище:</strong> ${game.cards.length} / ${player.capacity}</p>
         <p><strong>Доход:</strong> ${getIncomePerHour().toLocaleString()} монет/час</p>`;
     }
 
@@ -733,7 +871,11 @@
           ? Math.floor(game.player.coins)
           : game.cards.length;
 
-      const label = { wins: "побед", coins: "монет", cards: "карт" }[ratingType];
+      const label = {
+        wins: "побед",
+        coins: "монет",
+        cards: "карт"
+      }[ratingType];
 
       $("#leaderboard").innerHTML = `
         <div class="panel row">
@@ -747,19 +889,21 @@
       const button = event.target.closest("[data-tab]");
       if (!button) return;
 
-      document.querySelectorAll("#tabs button").forEach(b =>
-        b.classList.toggle("active", b === button)
+      document.querySelectorAll("#tabs button").forEach(item =>
+        item.classList.toggle("active", item === button)
       );
-      document.querySelectorAll("main section").forEach(s =>
-        s.classList.toggle("active", s.id === button.dataset.tab)
+
+      document.querySelectorAll("main section").forEach(section =>
+        section.classList.toggle("active", section.id === button.dataset.tab)
       );
     });
 
     document.querySelectorAll(".market-tab").forEach(button => {
       button.addEventListener("click", () => {
-               document.querySelectorAll(".market-tab").forEach(b =>
-          b.classList.toggle("active", b === button)
+        document.querySelectorAll(".market-tab").forEach(item =>
+          item.classList.toggle("active", item === button)
         );
+
         document.querySelectorAll(".market-panel").forEach(panel => {
           panel.hidden = panel.id !== `${button.dataset.market}-market`;
         });
@@ -769,21 +913,22 @@
     document.querySelectorAll(".rating-tab").forEach(button => {
       button.addEventListener("click", () => {
         ratingType = button.dataset.rating;
-        document.querySelectorAll(".rating-tab").forEach(b =>
-          b.classList.toggle("active", b === button)
+
+        document.querySelectorAll(".rating-tab").forEach(item =>
+          item.classList.toggle("active", item === button)
         );
+
         renderRating();
       });
     });
 
     $("#collect-button").addEventListener("click", () => {
-      const duration = collectMs();
-      if (now() - game.player.lastCollect < duration) {
-        notify("Сбор ещё не готов.");
-        return;
+      if (now() - game.player.lastCollect < collectMs()) {
+        return notify("Сбор ещё не готов.");
       }
 
       let added = 0;
+
       for (let i = 0; i < collectAmount(); i++) {
         if (!addCard(makeCard(0))) break;
         added++;
@@ -797,6 +942,85 @@
       }
     });
 
+    function startWheel(cardId) {
+      if (spinningCardId) return;
+
+      const card = game.cards.find(item => item.id === cardId);
+      if (!card) return notify("Карта не найдена.");
+
+      const currentRank = rankIndex(card.rank);
+
+      if (currentRank < 0 || currentRank >= RANKS.length - 1) {
+        return notify("Секретную карту улучшить нельзя.");
+      }
+
+      const chance = (currentRank + 1) * 10;
+      const success = Math.random() * 100 < chance;
+      const successAngle = chance * 3.6;
+            // Подбираем место остановки внутри зелёного или красного сектора,
+      // чтобы результат колеса совпадал с результатом попытки.
+      let targetAngle;
+
+      if (success) {
+        targetAngle = Math.random() * Math.max(1, successAngle - 4) + 2;
+      } else {
+        const failAngle = successAngle +
+          Math.random() * Math.max(1, 360 - successAngle - 4) + 2;
+        targetAngle = failAngle % 360;
+      }
+
+      const finalRotation = (360 - targetAngle) % 360;
+      const totalRotation = 360 * 5 + finalRotation;
+
+      spinningCardId = cardId;
+
+      const stage = $("#wheel-stage");
+      const wheel = $("#fortune-wheel");
+
+      stage.classList.add("visible");
+      wheel.style.setProperty("--success-angle", `${successAngle}deg`);
+      wheel.style.setProperty("--spin-to", `${totalRotation}deg`);
+
+      wheel.classList.remove("spinning");
+      void wheel.offsetWidth;
+      wheel.classList.add("spinning");
+
+      render();
+
+      let finished = false;
+      let fallbackTimer;
+
+      function finishSpin() {
+        if (finished) return;
+        finished = true;
+        clearTimeout(fallbackTimer);
+        wheel.removeEventListener("animationend", finishSpin);
+
+        const currentCard = game.cards.find(item => item.id === cardId);
+
+        if (currentCard && success) {
+          const rank = rankIndex(currentCard.rank);
+
+          if (rank >= 0 && rank < RANKS.length - 1) {
+            currentCard.rank = RANKS[rank + 1].name;
+            currentCard.power = weightedPower(rank + 1);
+            notify(`Успех! Карта улучшена до ранга «${currentCard.rank}».`);
+          }
+        } else if (currentCard) {
+          notify(`Неудача. Карта сохранилась. Шанс улучшения: ${chance}%.`);
+        }
+
+        spinningCardId = null;
+        wheel.classList.remove("spinning");
+        wheel.style.removeProperty("--spin-to");
+        stage.classList.remove("visible");
+        render();
+      }
+
+      wheel.addEventListener("animationend", finishSpin);
+      fallbackTimer = setTimeout(finishSpin, 3500);
+    }
+
     document.addEventListener("click", event => {
       const button = event.target.closest("[data-action]");
       if (!button) return;
@@ -804,11 +1028,20 @@
       const action = button.dataset.action;
       const id = button.dataset.id;
 
+      if (action === "upgrade-card") {
+        startWheel(id);
+      }
+
       if (action === "pack") {
-        const pack = PACKS.find(p => p.id === id);
+        const pack = PACKS.find(item => item.id === id);
         if (!pack) return;
-        if (game.player.coins < pack.price) return notify("Недостаточно монет.");
-        if (game.cards.length >= game.player.capacity) return notify("Инвентарь заполнен.");
+
+        if (game.player.coins < pack.price) {
+          return notify("Недостаточно монет.");
+        }
+        if (game.cards.length >= game.player.capacity) {
+          return notify("Инвентарь заполнен.");
+        }
 
         game.player.coins -= pack.price;
         const rank = weightedRank(pack.odds);
@@ -818,10 +1051,11 @@
       }
 
       if (action === "sell-local") {
-        const card = game.cards.find(c => c.id === id);
+        const card = game.cards.find(item => item.id === id);
         if (!card) return;
+
         game.player.coins += RANKS[rankIndex(card.rank)].sell;
-        game.cards = game.cards.filter(c => c.id !== id);
+        game.cards = game.cards.filter(item => item.id !== id);
         render();
         notify("Карта продана системе.");
       }
@@ -835,6 +1069,7 @@
         }[key];
 
         if (!settings || game.player[key] >= settings.max) return;
+
         const cost = upgradeCost(100, settings.mult, game.player[key]);
         if (game.player.coins < cost) return notify("Недостаточно монет.");
 
@@ -842,45 +1077,34 @@
         game.player[key]++;
 
         if (key === "storageLevel") {
-          game.player.capacity = Math.min(1000, 100 + game.player.storageLevel * 100);
+          game.player.capacity = Math.min(
+            1000,
+            100 + game.player.storageLevel * 100
+          );
         }
 
         render();
         notify("Улучшение куплено!");
       }
 
-      if (action === "upgrade-card") {
-        const card = game.cards.find(c => c.id === id);
-        if (!card) return;
-
-        const current = rankIndex(card.rank);
-        if (current < 0 || current >= RANKS.length - 1) {
-          return notify("Секретную карту улучшить нельзя.");
-        }
-
-        const chance = (current + 1) * 10;
-        if (Math.random() * 100 < chance) {
-          card.rank = RANKS[current + 1].name;
-          card.power = weightedPower(current + 1);
-          notify(`Успех! Карта стала ${card.rank}.`);
-        } else {
-          notify("Не повезло — карта не улучшилась.");
-        }
-        render();
-      }
-
       if (action === "buy-listing") {
         const data = shared();
-        const listing = data.listings.find(x => x.id === id);
+                const listing = data.listings.find(item => item.id === id);
+
         if (!listing) return notify("Объявление уже недоступно.");
-        if (listing.sellerId === String(game.player.id)) return notify("Нельзя купить свою карту.");
-        if (game.player.coins < listing.price) return notify("Недостаточно монет.");
-        if (game.cards.length >= game.player.capacity) return notify("Инвентарь заполнен.");
-            // В браузерном прототипе покупка удаляет объявление.
-        // Зачисление монет продавцу требует серверной реализации.
+        if (listing.sellerId === String(game.player.id)) {
+          return notify("Нельзя купить свою карту.");
+        }
+        if (game.player.coins < listing.price) {
+          return notify("Недостаточно монет.");
+        }
+        if (game.cards.length >= game.player.capacity) {
+          return notify("Инвентарь заполнен.");
+        }
+
         game.player.coins -= listing.price;
         addCard(listing.card);
-        data.listings = data.listings.filter(x => x.id !== id);
+        data.listings = data.listings.filter(item => item.id !== id);
         saveShared(data);
         render();
         notify("Карта куплена. В прототипе оплата продавцу не перечисляется.");
@@ -888,17 +1112,26 @@
 
       if (action === "accept-trade" || action === "reject-trade") {
         const data = shared();
-        const trade = data.trades.find(t => t.id === id && t.targetId === String(game.player.id));
+        const trade = data.trades.find(item =>
+          item.id === id &&
+          item.targetId === String(game.player.id)
+        );
+
         if (!trade) return notify("Предложение не найдено.");
 
         if (action === "reject-trade") {
           trade.status = "отклонено";
         } else {
-          const wanted = game.cards.find(c => c.id === trade.wantedCardId);
-          if (!wanted) return notify("У вас нет запрошенной карты.");
-          if (game.cards.length >= game.player.capacity) return notify("Инвентарь заполнен.");
+          const wantedCard = game.cards.find(
+            item => item.id === trade.wantedCardId
+          );
 
-          game.cards = game.cards.filter(c => c.id !== wanted.id);
+          if (!wantedCard) return notify("У вас нет запрошенной карты.");
+          if (game.cards.length >= game.player.capacity) {
+            return notify("Инвентарь заполнен.");
+          }
+
+          game.cards = game.cards.filter(item => item.id !== wantedCard.id);
           addCard(trade.offerCard);
           trade.status = "принято";
         }
@@ -913,14 +1146,15 @@
 
       const cardId = $("#list-card").value;
       const price = Number($("#list-price").value);
-      const card = game.cards.find(c => c.id === cardId);
+      const card = game.cards.find(item => item.id === cardId);
 
       if (!card) return notify("Выбери карту.");
       if (!Number.isSafeInteger(price) || price < 1 || price > 9999999999) {
         return notify("Укажи цену от 1 до 9 999 999 999.");
       }
 
-      game.cards = game.cards.filter(c => c.id !== cardId);
+      game.cards = game.cards.filter(item => item.id !== cardId);
+
       const data = shared();
       data.listings.push({
         id: newId(),
@@ -929,6 +1163,7 @@
         sellerId: String(game.player.id),
         sellerNick: game.player.nick
       });
+
       saveShared(data);
       event.target.reset();
       render();
@@ -941,14 +1176,15 @@
       const targetId = $("#target-id").value.trim();
       const cardId = $("#offer-card").value;
       const wantedCardId = $("#wanted-card").value.trim();
-      const card = game.cards.find(c => c.id === cardId);
+      const card = game.cards.find(item => item.id === cardId);
 
       if (!targetId || targetId === String(game.player.id)) {
         return notify("Укажи ID другого игрока.");
       }
       if (!card) return notify("Выбери свою карту.");
 
-      game.cards = game.cards.filter(c => c.id !== cardId);
+      game.cards = game.cards.filter(item => item.id !== cardId);
+
       const data = shared();
       data.trades.push({
         id: newId(),
@@ -959,21 +1195,20 @@
         offerCard: card,
         status: "ожидает"
       });
+
       saveShared(data);
       render();
       notify("Предложение обмена отправлено.");
     });
 
-    // Восстановление коллекции, дохода и таймера на экране.
     setInterval(render, 1000);
 
     const tg = window.Telegram?.WebApp;
     tg?.ready();
     tg?.expand();
 
-    // В Mini App берём ник и аватар из Telegram для отображения.
-    // Подлинность Telegram ID для настоящей игры сервер должен проверять по initData.
     const tgUser = tg?.initDataUnsafe?.user;
+
     if (tgUser && game.player.id.startsWith("local-")) {
       game.player.id = String(tgUser.id);
       game.player.nick = tgUser.first_name || game.player.nick;
@@ -985,3 +1220,4 @@
   </script>
 </body>
 </html>
+  
