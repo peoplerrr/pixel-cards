@@ -3,673 +3,1141 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111318">
-  <title>Карточная игра</title>
+  <meta name="theme-color" content="#101827">
+  <title>Cards Pixel — зимняя коллекция</title>
 
-  <!-- Telegram Mini Apps SDK -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
   <style>
     :root {
-      color-scheme: dark;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      color: var(--tg-theme-text-color, #f5f5f5);
-      background: var(--tg-theme-bg-color, #111318);
-      font-synthesis: none;
+      color: #f4f7ff;
+      background: #101827;
+      --panel: #192538;
+      --panel-light: #22334b;
+      --muted: #aab9ce;
+      --accent: #73d7ff;
+      --green: #48d597;
+      --red: #ff7777;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       min-width: 320px;
       min-height: 100vh;
       margin: 0;
-      background: var(--tg-theme-bg-color, #111318);
+      background:
+        radial-gradient(ellipse at top, #203c59 0, #101827 55%, #0b111d 100%);
     }
 
-    button,
-    input {
+    button, input, select {
       font: inherit;
     }
 
     button {
-      color: var(--tg-theme-button-text-color, #fff);
-      background: var(--tg-theme-button-color, #6558f5);
+      padding: 10px 14px;
       border: 0;
-      border-radius: 12px;
-      padding: 11px 14px;
-      font-weight: 700;
+      border-radius: 11px;
+      color: #07131d;
+      background: var(--accent);
+      font-weight: 750;
       cursor: pointer;
     }
 
-    button:disabled {
-      cursor: default;
-      opacity: .48;
+    button:hover { filter: brightness(1.08); }
+    button:disabled { cursor: not-allowed; opacity: .5; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      color: #f4f7ff;
+      border: 1px solid #49617b;
+      border-radius: 10px;
+      outline: none;
+      background: #101a29;
     }
 
     .app {
-      width: min(100%, 720px);
+      position: relative;
+      z-index: 1;
+      width: min(100%, 920px);
       min-height: 100vh;
-      margin: 0 auto;
-      padding: 16px 14px 30px;
+      margin: auto;
+      padding: 18px 14px 36px;
     }
 
-    .topbar,
-    .balance,
-    .stats,
-    .upgrade-row {
+    .topbar, .row, .card-top, .listing, .upgrade, .profile-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
     }
 
-    .topbar {
-      margin: 6px 0 18px;
-    }
+    .topbar { margin: 6px 0 18px; }
+    h1 { margin: 2px 0 0; font-size: clamp(22px, 5vw, 30px); }
+    h2 { margin: 0 0 14px; font-size: 21px; }
+    h3 { margin: 20px 0 10px; font-size: 16px; }
+    p { line-height: 1.45; }
+    .muted, .eyebrow, .hint { color: var(--muted); }
+    .eyebrow, .hint { font-size: 13px; }
+    .balance { text-align: right; font-weight: 800; }
 
-    .eyebrow,
-    .balance-label,
-    .hint,
-    .footer,
-    .card-id,
-    .upgrade-level,
-    .stats-label {
-      color: var(--tg-theme-hint-color, #a4a8b3);
-      font-size: 13px;
-    }
-
-    h1 {
-      margin: 2px 0 0;
-      font-size: 24px;
-    }
-
-    h2 {
-      margin: 0 0 14px;
-      font-size: 20px;
-    }
-
-    h3 {
-      margin: 22px 0 8px;
-      font-size: 16px;
-    }
-
-    p {
-      line-height: 1.45;
-    }
-
-    .balance {
-      flex-direction: column;
-      align-items: flex-end;
-    }
-
-    .balance-value {
-      font-weight: 800;
-    }
-
-    .tabs {
+    .nav, .subnav, .button-row {
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding-bottom: 12px;
-      scrollbar-width: thin;
+      padding-bottom: 10px;
     }
 
-    .tab {
+    .nav button, .subnav button, .secondary {
       flex: 0 0 auto;
-      background: var(--tg-theme-secondary-bg-color, #262a33);
+      color: #eff6ff;
+      background: #293a50;
     }
 
-    .tab.active {
-      background: var(--tg-theme-button-color, #6558f5);
-    }
+    button.active { color: #07131d; background: var(--accent); }
 
     .panel {
+      margin-top: 8px;
       padding: 18px;
+      border: 1px solid #ffffff12;
       border-radius: 18px;
-      background: var(--tg-theme-secondary-bg-color, #1b1e25);
+      background: linear-gradient(145deg, #1c2b40ee, #142033f5);
+      box-shadow: 0 12px 34px #0003;
     }
 
-    .primary {
-      width: 100%;
-      margin: 8px 0 14px;
-    }
-
-    .notice {
-      margin: 0 0 12px;
-      padding: 12px;
-      border-radius: 12px;
-      line-height: 1.4;
-    }
-
-    .notice.error {
-      color: #ffaaa5;
-      background: #492525;
-    }
-
-    .notice.info {
-      color: var(--tg-theme-text-color, #f5f5f5);
-      background: var(--tg-theme-secondary-bg-color, #262a33);
-    }
-
-    .stats {
-      margin-top: 20px;
-    }
-
-    .stats-item {
-      display: grid;
-      gap: 5px;
-    }
-
-    .card-grid {
+    .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
-      gap: 10px;
+      gap: 11px;
     }
 
     .game-card {
-      display: flex;
       min-width: 0;
-      aspect-ratio: 1 / 1;
-      flex-direction: column;
-      justify-content: space-between;
+      padding: 9px;
       overflow: hidden;
-      padding: 12px;
-      border: 2px solid #8d79ff;
+      border: 2px solid var(--rarity-color, #fff);
       border-radius: 14px;
-      color: #fff;
-      background: linear-gradient(145deg, #39315f, #171622);
-      text-shadow: 0 1px 3px #000;
+      background: #0b1320;
+      box-shadow: 0 0 14px color-mix(in srgb, var(--rarity-color, #fff) 22%, transparent);
     }
 
-    .card-rank {
-      font-size: 13px;
-      font-weight: 800;
+    .game-card canvas {
+      display: block;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      image-rendering: pixelated;
+      border-radius: 8px;
+      background: #101827;
     }
 
-    .card-power {
-      font-size: 21px;
-      font-weight: 800;
+    .card-top { margin: 0 0 7px; font-size: 12px; }
+    .card-name { font-weight: 800; }
+    .card-detail { margin-top: 5px; font-size: 12px; color: #d0d9e6; }
+    .card-actions { display: grid; gap: 6px; margin-top: 9px; }
+    .card-actions button { width: 100%; padding: 8px; font-size: 12px; }
+
+    .row { margin: 9px 0; }
+    .row > span:first-child { color: var(--muted); }
+    .upgrade, .listing, .profile-row {
+      padding: 12px 0;
+      border-top: 1px solid #ffffff18;
     }
 
-    .card-income {
-      font-size: 12px;
+    .upgrade-info { flex: 1; }
+    .upgrade-info strong { display: block; }
+    .upgrade-info small { display: block; margin-top: 4px; color: var(--muted); }
+
+    .notice {
+      margin: 10px 0;
+      padding: 11px 13px;
+      border-radius: 11px;
+      background: #263b52;
     }
 
-    .card-id {
-      overflow: hidden;
-      color: #d0cede;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+    .notice.error { color: #ffd1d1; background: #542d37; }    .notice.success { color: #c7ffe4; background: #164b3d; }
+
+    .avatar {
+      width: 56px;
+      height: 56px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #334861;
     }
 
-    .upgrade-row {
-      padding: 14px 0;
-      border-top: 1px solid #ffffff1c;
-    }
-
-    .upgrade-info {
+    .avatar-fallback {
       display: grid;
-      gap: 5px;
+      place-items: center;
+      color: #fff;
+      font-size: 24px;
     }
 
-    .subsections {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-        .secondary-button {
-      background: var(--tg-theme-secondary-bg-color, #343846);
+    .wheel-wrap {
+      display: grid;
+      justify-items: center;
+      gap: 15px;
+      padding: 12px 0;
     }
 
-    .footer {
-      padding: 18px 4px 0;
-      line-height: 1.4;
+    .wheel-pointer {
+      width: 0;
+      height: 0;
+      margin-bottom: -20px;
+      z-index: 2;
+      border-right: 13px solid transparent;
+      border-left: 13px solid transparent;
+      border-top: 24px solid #fff;
+      filter: drop-shadow(0 2px 3px #000);
     }
 
-    .loading {
-      padding: 32px 12px;
+    .wheel {
+      display: grid;
+      width: min(72vw, 290px);
+      aspect-ratio: 1;
+      place-items: center;
+      border: 8px solid #d8efff;
+      border-radius: 50%;
+      background: conic-gradient(
+        #fff 0deg 51deg,
+        #49d483 51deg 102deg,
+        #338bff 102deg 153deg,
+        #ad62ff 153deg 204deg,
+        #ffe04b 204deg 255deg,
+        #ffc34e 255deg 306deg,
+        #111 306deg 360deg
+      );
+      box-shadow: 0 0 30px #73d7ff55, inset 0 0 0 4px #102033;
+      transition: transform 3.6s cubic-bezier(.13,.73,.12,1);
+    }
+
+    .wheel-center {
+      display: grid;
+      width: 36%;
+      aspect-ratio: 1;
+      place-items: center;
+      border: 4px solid #d8efff;
+      border-radius: 50%;
+      color: white;
+      background: #18263a;
+      font-weight: 900;
       text-align: center;
     }
 
-    [hidden] {
-      display: none !important;
+    .leader-row {
+      display: grid;
+      grid-template-columns: 38px 1fr auto;
+      gap: 8px;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #ffffff17;
+    }
+
+    .footer { margin-top: 20px; color: var(--muted); font-size: 12px; }
+
+    .snow {
+      position: fixed;
+      z-index: 0;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .flake {
+      position: absolute;
+      top: -20px;
+      color: #fff;
+      opacity: .7;
+      animation: snow-fall linear infinite;
+      text-shadow: 0 0 8px #bcecff;
+    }
+
+    @keyframes snow-fall {
+      to { transform: translate3d(35px, 110vh, 0) rotate(360deg); }
+    }
+
+    @media (max-width: 520px) {
+      .panel { padding: 14px; }
+      .upgrade { align-items: flex-start; }
+      .upgrade button { max-width: 110px; }
+      .balance { font-size: 14px; }
     }
   </style>
 </head>
 
 <body>
+  <div class="snow" id="snow" aria-hidden="true"></div>
+
   <main class="app">
     <header class="topbar">
       <div>
-        <div class="eyebrow">Карточная игра</div>
-        <h1 id="player-name">Загрузка…</h1>
+        <div class="eyebrow">❄ Зимняя коллекция</div>
+        <h1>Cards Pixel</h1>
+        <div class="muted" id="header-player">Игрок</div>
       </div>
-
       <div class="balance">
-        <span class="balance-label">Монеты</span>
-        <strong class="balance-value" id="player-coins">🪙 —</strong>
+        <div>🪙 <span id="coins">0</span></div>
+        <small class="muted">Доход: <span id="income">0</span>/ч</small>
       </div>
     </header>
 
-    <nav class="tabs" aria-label="Разделы игры">
-      <button class="tab active" data-section="home">Главная</button>
-      <button class="tab" data-section="inventory">Инвентарь</button>
-      <button class="tab" data-section="shop">Магазин</button>
-      <button class="tab" data-section="market">Маркет</button>
-      <button class="tab" data-section="trade">Обмен</button>
+    <nav class="nav" id="main-nav">
+      <button class="active" data-page="home">Главная</button>
+      <button data-page="inventory">Инвентарь</button>
+      <button data-page="store">Магазин</button>
+      <button data-page="fortune">Фортуна</button>
+      <button data-page="leaderboard">Топ игроков</button>
+      <button data-page="profile">Профиль</button>
     </nav>
 
-    <div id="message" class="notice" role="status" hidden></div>
-    <div id="loading" class="loading">Подключаемся к игре…</div>
+    <div id="message" class="notice" hidden></div>
 
-    <section id="section-home" class="panel" hidden>
-      <h2>Сбор карточек</h2>
+    <section class="panel page" id="page-home">
+      <h2>Главная</h2>
+      <div class="row"><span>Следующий сбор</span><strong id="countdown">—</strong></div>
+      <div class="row"><span>Награда за сбор</span><strong id="collect-reward">1 карта</strong></div>
+      <div class="row"><span>Инвентарь</span><strong id="capacity">0 / 100</strong></div>
+      <button id="collect-button">Собрать карту</button>
+      <p class="hint">Сбор доступен раз в 60 минут. Улучшения сокращают таймер и увеличивают награду.</p>
+    </section>
 
-      <p>До следующего сбора: <strong id="countdown">—</strong></p>
-      <p>За сбор: <strong id="cards-per-collection">—</strong></p>
-      <p>Инвентарь: <strong id="inventory-count">—</strong></p>
-
-      <button id="collect-button" class="primary" disabled>
-        Собрать
-      </button>
-
-      <p id="inventory-warning" class="hint" hidden>
-        Инвентарь заполнен. Освободи место, чтобы получить новые карточки.
-      </p>
-
-      <div class="stats">
-        <div class="stats-item">
-          <span class="stats-label">Доход в час</span>
-          <strong id="income-per-hour">🪙 —</strong>
-        </div>
-        <div class="stats-item">
-          <span class="stats-label">Накоплено</span>
-          <strong id="accumulated-income">🪙 —</strong>
-        </div>
+    <section class="panel page" id="page-inventory" hidden>
+      <h2>Инвентарь <span class="muted" id="inventory-count"></span></h2>
+      <div class="button-row">        <button class="secondary" id="merge-secret">Объединить 4 секретные → золотую</button>
+        <button class="secondary" id="merge-gold">Объединить 4 золотые → радужную</button>
       </div>
+      <div class="grid" id="card-grid"></div>
+      <p id="empty-inventory" class="hint" hidden>Карточек пока нет. Загляни в магазин или собери награду.</p>
     </section>
 
-    <section id="section-inventory" class="panel" hidden>
-      <h2>Инвентарь <span id="inventory-heading-count"></span></h2>
-      <div id="card-grid" class="card-grid"></div>
-      <p id="empty-inventory" class="hint" hidden>
-        Карточек пока нет. Попробуй собрать награду.
-      </p>
-    </section>
-
-    <section id="section-shop" class="panel" hidden>
+    <section class="panel page" id="page-store" hidden>
       <h2>Магазин</h2>
+      <nav class="subnav" id="store-nav">
+        <button class="active" data-store="local">Локальный</button>
+        <button data-store="global">Глобальный</button>
+        <button data-store="trade">Обмен</button>
+        <button data-store="packs">Наборы</button>
+        <button data-store="upgrades">Улучшения</button>
+      </nav>
 
-      <div class="subsections">
-        <button class="secondary-button" data-placeholder="Раздел наборов ещё не подключён к серверу.">
-          Наборы карточек
-        </button>
-        <button class="secondary-button" data-placeholder="Раздел улучшений находится ниже.">
-          Улучшения
-        </button>
+      <div id="store-local">
+        <h3>Продать системе</h3>
+        <p class="hint">Покупать карты на локальном маркете нельзя.</p>
+        <div id="local-market"></div>
       </div>
 
-      <h3>Улучшения</h3>
-      <div id="upgrades"></div>
-
-      <p class="hint">
-        Сервер проверяет цену, баланс и максимальный уровень при покупке.
-      </p>
-    </section>
-
-    <section id="section-market" class="panel" hidden>
-      <h2>Маркет</h2>
-
-      <div class="subsections">
-        <button class="secondary-button" data-placeholder="Локальный маркет ещё не подключён к API.">
-          Локальный маркет
-        </button>
-        <button class="secondary-button" data-placeholder="Глобальный маркет ещё не подключён к API.">
-          Глобальный маркет
-        </button>
+      <div id="store-global" hidden>
+        <h3>Глобальный маркет</h3>
+        <p class="hint">Демо-режим: объявления видны только в этом браузере. Для торговли между игроками нужен сервер.</p>
+        <div class="row">
+          <select id="listing-card"></select>
+          <input id="listing-price" type="number" min="1" max="9999999999" placeholder="Цена от 1 до 9 999 999 999">
+          <button id="list-card">Выставить</button>
+        </div>
+        <div id="global-market"></div>
       </div>
 
-      <p class="hint">
-        Покупка и продажа карточек должны подтверждаться сервером.
-      </p>
+      <div id="store-trade" hidden>
+        <h3>Обмен между игроками</h3>
+        <p class="hint">Для безопасного обмена с другими игроками требуется сервер. В демо можно посмотреть свой ID, но реальные сделки недоступны.</p>
+        <div class="notice">Твой ID: <strong id="trade-player-id">—</strong></div>
+        <input id="trade-target" placeholder="ID игрока">
+        <p class="hint">Подключи серверную проверку владельцев карт, баланса и принятия сделки.</p>
+      </div>
+
+      <div id="store-packs" hidden>
+        <h3>Наборы карт</h3>
+        <div id="packs"></div>
+      </div>
+
+      <div id="store-upgrades" hidden>
+        <h3>Улучшения</h3>
+        <div id="upgrades"></div>
+      </div>
     </section>
 
-    <section id="section-trade" class="panel" hidden>
-      <h2>Обмен</h2>
-      <p class="hint">
-        Раздел обмена подключается отдельно. Перед завершением сделки сервер
-        должен повторно проверить карточки и монеты обеих сторон.
-      </p>
+    <section class="panel page" id="page-fortune" hidden>
+      <h2>Колесо фортуны</h2>
+      <p class="hint">Выбери карту. При успехе она повышается на один ранг. При неудаче карта остаётся у тебя.</p>
+      <select id="fortune-card"></select>
+      <div class="wheel-wrap">
+        <div class="wheel-pointer"></div>
+        <div class="wheel" id="wheel"><div class="wheel-center">PIXEL<br>FORTUNE</div></div>
+        <div id="fortune-chance" class="muted">Шанс: —</div>
+        <button id="spin-button">Крутить — 100 монет</button>
+      </div>
+      <p class="hint">Шансы: обычная 70%, необычная 60%, редкая 50%, эпическая 40%, легендарная 30%, мифическая 20%, секретная 10%.</p>
+    </section>
+
+    <section class="panel page" id="page-leaderboard" hidden>
+      <h2>Топ игроков</h2>
+      <div class="subnav" id="leader-nav">
+        <button class="active" data-rank="wins">Победы</button>
+        <button data-rank="coins">Монеты</button>
+        <button data-rank="cards">Карты</button>
+      </div>
+      <div id="leader-list"></div>
+      <p class="hint">В демо отображается только локальный профиль. Общий рейтинг требует серверной базы игроков.</p>
+    </section>
+
+    <section class="panel page" id="page-profile" hidden>
+      <h2>Профиль</h2>
+      <div class="profile-row">
+        <img class="avatar" id="avatar" alt="Аватар игрока" hidden>
+        <div class="avatar avatar-fallback" id="avatar-fallback">❄</div>
+        <div style="flex:1">
+          <strong id="profile-name">Игрок</strong>
+          <div class="muted">ID: <span id="profile-id"></span></div>
+        </div>
+      </div>
+      <div class="row"><span>Монеты</span><strong id="profile-coins">0</strong></div>
+      <div class="row"><span>Количество карт</span><strong id="profile-cards">0</strong></div>
+      <div class="row"><span>Победы</span><strong id="profile-wins">0</strong></div>      <div class="row"><span>Доход в час</span><strong id="profile-income">0</strong></div>
     </section>
 
     <footer class="footer">
-      Таймер на экране — только отображение. Сбор и покупки подтверждаются сервером.
+      Демо-версия сохраняет прогресс только в этом браузере. Для настоящих Telegram-аккаунтов,
+      мультиплеера, глобального маркета и обменов нужен сервер с проверкой Telegram initData.
     </footer>
   </main>
 
-  <script>
-    "use strict";
+<script>
+"use strict";
 
-    const tg = window.Telegram && window.Telegram.WebApp;
-    const API_BASE = "/api";
+const STORAGE_KEY = "cardsPixelWinter_v1";
+const FORTUNE_COST = 100;
 
-    let gameState = null;
-    let busy = false;      function escapeHtml(value) {
-      return String(value).replace(/[&<>"']/g, function (char) {
-        const replacements = {
-          "&": "&amp;",
-          "<": "&lt;",
-          ">": "&gt;",
-          '"': "&quot;",
-          "'": "&#039;"
-        };
+const RANKS = [
+  { name: "Обычная", color: "#f4f7ff", min: 1, max: 50, income: 50 },
+  { name: "Необычная", color: "#42dc83", min: 51, max: 200, income: 250 },
+  { name: "Редкая", color: "#4197ff", min: 201, max: 500, income: 500 },
+  { name: "Эпическая", color: "#bb73ff", min: 501, max: 1000, income: 700 },
+  { name: "Легендарная", color: "#ffe34f", min: 1001, max: 2000, income: 1000 },
+  { name: "Мифическая", color: "#ffb93d", min: 2001, max: 5000, income: 2000 },
+  { name: "Секретная", color: "#111111", min: 5001, max: 20000, income: 5000 },
+  { name: "Золотая", color: "#ffd700", min: 20001, max: 50000, income: 20000 },
+  { name: "Радужная", color: "#ff5de4", min: 50001, max: 500000, income: 50000 }
+];
 
-        return replacements[char];
-      });
-    }
+const SELL_PRICES = {
+  "Обычная": 40,
+  "Необычная": 80,
+  "Редкая": 160,
+  "Эпическая": 320,
+  "Легендарная": 640,
+  "Мифическая": 1000,
+  "Секретная": 1488
+};
 
-    function formatCoins(value) {
-      try {
-        return BigInt(value).toLocaleString("ru-RU");
-      } catch {
-        return "0";
+const FORTUNE_CHANCES = {
+  "Обычная": 70,
+  "Необычная": 60,
+  "Редкая": 50,
+  "Эпическая": 40,
+  "Легендарная": 30,
+  "Мифическая": 20,
+  "Секретная": 10
+};
+
+const PACKS = [
+  {
+    id: "common",
+    name: "Обычный набор",
+    price: 50,
+    drops: [
+      ["Обычная", 90],
+      ["Необычная", 7],
+      ["Редкая", 2],
+      ["Эпическая", 0.99],
+      ["Легендарная", 0.01]
+    ]
+  },
+  {
+    id: "rare",
+    name: "Редкий набор",
+    price: 500,
+    drops: [
+      ["Редкая", 70],
+      ["Эпическая", 20],
+      ["Легендарная", 5],
+      ["Мифическая", 4],
+      ["Секретная", 1]
+    ]
+  }
+];
+
+function makeId() {
+  return "CP-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+}
+
+function createState() {
+  const tgUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
+  return {
+    player: {
+      id: tgUser?.id ? String(tgUser.id) : makeId(),
+      name: tgUser?.first_name
+        ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ")
+        : "Зимний игрок",
+      photo: tgUser?.photo_url || "",
+      wins: 0
+    },
+    coins: 1000,
+    cards: [],
+    listings: [],
+    upgrades: { time: 0, extra: 0, capacity: 0 },
+    lastCollect: Date.now() - 60 * 60 * 1000,
+    lastIncome: Date.now()
+  };
+}
+
+function loadState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (!saved || !saved.player || !Array.isArray(saved.cards)) return createState();
+    return saved;
+  } catch {
+    return createState();
+  }
+}
+
+let state = loadState();
+let spinning = false;
+let activeLeader = "wins";
+
+function save() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function number(value) {
+  return Math.floor(Number(value) || 0).toLocaleString("ru-RU");
+}
+
+function escapeHtml(text) {
+  return String(text).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+  })[c]);
+}
+
+function showMessage(text, type = "success") {
+  const box = document.getElementById("message");
+  box.textContent = text;
+  box.className = "notice " + type;
+  box.hidden = false;
+  clearTimeout(showMessage.timer);
+  showMessage.timer = setTimeout(() => box.hidden = true, 4200);
+}
+
+function rankInfo(name) {
+  return RANKS.find(rank => rank.name === name) || RANKS[0];
+}
+
+function rollPower(rankName) {
+  const rank = rankInfo(rankName);
+  // Смещение к нижней части диапазона: большие значения встречаются реже.
+  const amount = Math.random() ** 2;
+  return Math.floor(rank.min + amount * (rank.max - rank.min + 1));
+}
+
+function createCard(rankName) {
+  return {
+    id: makeId(),
+    rank: rankName,
+    power: rollPower(rankName),
+    seed: Math.floor(Math.random() * 1e9)
+  };
+}
+
+function incomePerHour() {   return state.cards.reduce((sum, card) => sum + rankInfo(card.rank).income, 0);
+}
+
+function applyIncome() {
+  const now = Date.now();
+  const previous = Number(state.lastIncome) || now;
+  const elapsedHours = Math.max(0, Math.min(24 * 30, (now - previous) / 3600000));
+  const earned = Math.floor(incomePerHour() * elapsedHours);
+  if (earned > 0) state.coins += earned;
+  state.lastIncome = now;
+  save();
+}
+
+function capacity() {
+  return 100 + state.upgrades.capacity * 90;
+}
+
+function collectIntervalMs() {
+  return (60 - state.upgrades.time) * 60 * 1000;
+}
+
+function nextUpgradeCost(type) {
+  const levels = state.upgrades[type];
+  const multiplier = type === "time" ? 2 : type === "extra" ? 3 : 5;
+  return 100 * Math.pow(multiplier, levels);
+}
+
+function setPage(page) {
+  document.querySelectorAll(".page").forEach(node => {
+    node.hidden = node.id !== "page-" + page;
+  });
+  document.querySelectorAll("#main-nav button").forEach(button => {
+    button.classList.toggle("active", button.dataset.page === page);
+  });
+}
+
+function setStoreTab(tab) {
+  ["local", "global", "trade", "packs", "upgrades"].forEach(name => {
+    document.getElementById("store-" + name).hidden = name !== tab;
+  });
+  document.querySelectorAll("#store-nav button").forEach(button => {
+    button.classList.toggle("active", button.dataset.store === tab);
+  });
+}
+
+function formatTime(ms) {
+  const seconds = Math.max(0, Math.ceil(ms / 1000));
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const rest = seconds % 60;
+  return [hours, minutes, rest].map(v => String(v).padStart(2, "0")).join(":");
+}
+
+function cardMarkup(card, actions = "") {
+  const rank = rankInfo(card.rank);
+  return `
+    <article class="game-card" style="--rarity-color:${rank.color}">
+      <div class="card-top">
+        <strong class="card-name">${escapeHtml(card.rank)}</strong>
+        <span>${escapeHtml(card.id)}</span>
+      </div>
+      <canvas width="96" height="96" data-seed="${Number(card.seed) || 1}" data-rank="${escapeHtml(card.rank)}"></canvas>
+      <div class="card-detail">⚡ Мощность: ${number(card.power)}</div>
+      <div class="card-detail">🪙 ${number(rank.income)} монет/ч</div>
+      ${actions ? `<div class="card-actions">${actions}</div>` : ""}
+    </article>
+  `;
+}
+
+function drawPixelArt(canvas) {
+  const ctx = canvas.getContext("2d");
+  const seed = Number(canvas.dataset.seed) || 1;
+  const rank = rankInfo(canvas.dataset.rank);
+  let x = seed >>> 0;
+
+  function random() {
+    x = (1664525 * x + 1013904223) >>> 0;
+    return x / 4294967296;
+  }
+
+  const size = 12;
+  const palette = [rank.color, "#70dcff", "#ffd36a", "#ff75b9", "#81ec9b", "#b28bff"];
+  ctx.clearRect(0, 0, 96, 96);
+  ctx.fillStyle = "#101827";
+  ctx.fillRect(0, 0, 96, 96);
+
+  for (let y = 0; y < size; y++) {
+    for (let col = 0; col < size; col++) {
+      if (random() > 0.28) {
+        ctx.fillStyle = palette[Math.floor(random() * palette.length)];
+        ctx.fillRect(col * 8, y * 8, 8, 8);
       }
     }
+  }
 
-    function showMessage(text, type) {
-      const message = document.getElementById("message");
-      message.textContent = text;
-      message.className = "notice " + (type || "info");
-      message.hidden = false;
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(36, 36, 8, 8);
+  ctx.fillRect(52, 36, 8, 8);
+  ctx.fillStyle = "#152033";
+  ctx.fillRect(38, 38, 4, 4);
+  ctx.fillRect(54, 38, 4, 4);
+}
+
+function drawAllPixelArt() {
+  document.querySelectorAll("canvas[data-seed]").forEach(drawPixelArt);
+}
+
+function renderInventory() {
+  const grid = document.getElementById("card-grid");
+  document.getElementById("inventory-count").textContent =
+    `${state.cards.length} / ${capacity()}`;
+  document.getElementById("empty-inventory").hidden = state.cards.length !== 0;
+
+  grid.innerHTML = state.cards.map(card => {
+    const sellPrice = SELL_PRICES[card.rank];
+    const sellButton = sellPrice
+      ? `<button data-action="sell" data-id="${escapeHtml(card.id)}">Продать за ${sellPrice} 🪙</button>`
+      : "";
+    const fortuneButton = FORTUNE_CHANCES[card.rank] !== undefined
+      ? `<button class="secondary" data-action="select-fortune" data-id="${escapeHtml(card.id)}">Выбрать для фортуны</button>`
+      : "";    return cardMarkup(card, sellButton + fortuneButton);
+  }).join("");
+
+  drawAllPixelArt();
+  renderCardSelects();
+}
+
+function renderLocalMarket() {
+  const container = document.getElementById("local-market");
+  const sellable = state.cards.filter(card => SELL_PRICES[card.rank]);
+
+  if (!sellable.length) {
+    container.innerHTML = '<p class="hint">Нет карт, доступных для продажи.</p>';
+    return;
+  }
+
+  container.innerHTML = sellable.map(card => `
+    <div class="listing">
+      <span><strong>${escapeHtml(card.rank)}</strong> · мощность ${number(card.power)}</span>
+      <button data-action="sell" data-id="${escapeHtml(card.id)}">
+        Продать за ${SELL_PRICES[card.rank]} 🪙
+      </button>
+    </div>
+  `).join("");
+}
+
+function renderGlobalMarket() {
+  const container = document.getElementById("global-market");
+  const listings = state.listings || [];
+
+  if (!listings.length) {
+    container.innerHTML = '<p class="hint">Объявлений пока нет.</p>';
+    return;
+  }
+
+  container.innerHTML = listings.map(item => `
+    <div class="listing">
+      <span>
+        <strong>${escapeHtml(item.card.rank)}</strong>
+        · ⚡ ${number(item.card.power)}
+        · продавец ${escapeHtml(item.seller)}
+        · 🪙 ${number(item.price)}
+      </span>
+      <button data-action="${item.seller === state.player.id ? "cancel-listing" : "buy-listing"}"
+        data-id="${escapeHtml(item.id)}">
+        ${item.seller === state.player.id ? "Снять" : "Купить"}
+      </button>
+    </div>
+  `).join("");
+}
+
+function renderCardSelects() {
+  const options = state.cards.map(card =>
+    `<option value="${escapeHtml(card.id)}">${escapeHtml(card.rank)} · ⚡ ${number(card.power)} · ${escapeHtml(card.id)}</option>`
+  ).join("");
+
+  const listingSelect = document.getElementById("listing-card");
+  const fortuneSelect = document.getElementById("fortune-card");
+  const previousListing = listingSelect.value;
+  const previousFortune = fortuneSelect.value;
+
+  listingSelect.innerHTML = options || '<option value="">Нет карт</option>';
+  fortuneSelect.innerHTML = state.cards
+    .filter(card => FORTUNE_CHANCES[card.rank] !== undefined)
+    .map(card => `<option value="${escapeHtml(card.id)}">${escapeHtml(card.rank)} · ⚡ ${number(card.power)} · ${escapeHtml(card.id)}</option>`)
+    .join("") || '<option value="">Нет карт для улучшения</option>';
+
+  if ([...listingSelect.options].some(o => o.value === previousListing)) listingSelect.value = previousListing;
+  if ([...fortuneSelect.options].some(o => o.value === previousFortune)) fortuneSelect.value = previousFortune;
+  updateFortuneChance();
+}
+
+function renderPacks() {
+  document.getElementById("packs").innerHTML = PACKS.map(pack => `
+    <div class="upgrade">
+      <div class="upgrade-info">
+        <strong>${pack.name} — ${pack.price} 🪙</strong>
+        <small>${pack.drops.map(([rank, chance]) => `${rank}: ${chance}%`).join(" · ")}</small>
+      </div>
+      <button data-action="buy-pack" data-id="${pack.id}">Купить</button>
+    </div>
+  `).join("");
+}
+
+function renderUpgrades() {
+  const items = [
+    {
+      type: "time",
+      title: "Быстрый сбор",
+      text: "−1 минута к интервалу сбора за уровень. Минимум 10 минут.",
+      max: 50,
+      level: state.upgrades.time
+    },
+    {
+      type: "extra",
+      title: "Карты за сбор",
+      text: "+1 карта за сбор за уровень.",
+      max: 50,
+      level: state.upgrades.extra
+    },
+    {
+      type: "capacity",
+      title: "Вместимость инвентаря",
+      text: "+90 мест за уровень. Максимум 1000.",
+      max: 10,
+      level: state.upgrades.capacity
+    }
+  ];
+
+  document.getElementById("upgrades").innerHTML = items.map(item => {
+    const cost = nextUpgradeCost(item.type);
+    const maxed = item.level >= item.max;
+    return `
+      <div class="upgrade">
+        <div class="upgrade-info">
+          <strong>${item.title} <span class="muted">(${item.level}/${item.max})</span></strong>
+          <small>${item.text}</small>
+          <small>Следующая покупка: ${maxed ? "максимум" : number(cost) + " монет"}</small>
+        </div>        <button data-action="upgrade" data-id="${item.type}" ${maxed ? "disabled" : ""}>
+          ${maxed ? "Максимум" : "Купить"}
+        </button>
+      </div>
+    `;
+  }).join("");
+}
+
+function renderProfile() {
+  const p = state.player;
+  document.getElementById("header-player").textContent = p.name;
+  document.getElementById("profile-name").textContent = p.name;
+  document.getElementById("profile-id").textContent = p.id;
+  document.getElementById("trade-player-id").textContent = p.id;
+  document.getElementById("profile-coins").textContent = number(state.coins);
+  document.getElementById("profile-cards").textContent = number(state.cards.length);
+  document.getElementById("profile-wins").textContent = number(p.wins || 0);
+  document.getElementById("profile-income").textContent = number(incomePerHour()) + " монет/ч";
+
+  const avatar = document.getElementById("avatar");
+  const fallback = document.getElementById("avatar-fallback");
+  if (p.photo) {
+    avatar.src = p.photo;
+    avatar.hidden = false;
+    fallback.hidden = true;
+  } else {
+    avatar.hidden = true;
+    fallback.hidden = false;
+    fallback.textContent = (p.name || "И").slice(0, 1).toUpperCase();
+  }
+}
+
+function renderLeaderboard() {
+  const value = activeLeader === "wins"
+    ? number(state.player.wins || 0)
+    : activeLeader === "coins"
+      ? number(state.coins)
+      : number(state.cards.length);
+
+  const label = activeLeader === "wins" ? "побед" : activeLeader === "coins" ? "монет" : "карт";
+
+  document.getElementById("leader-list").innerHTML = `
+    <div class="leader-row">
+      <strong>1</strong>
+      <span>${escapeHtml(state.player.name)} <small class="muted">ID: ${escapeHtml(state.player.id)}</small></span>
+      <strong>${value} ${label}</strong>
+    </div>
+  `;
+}
+
+function render() {
+  applyIncome();
+
+  document.getElementById("coins").textContent = number(state.coins);
+  document.getElementById("income").textContent = number(incomePerHour());
+  document.getElementById("capacity").textContent = `${state.cards.length} / ${capacity()}`;
+  document.getElementById("collect-reward").textContent = `${1 + state.upgrades.extra} карт`;
+
+  const remaining = state.lastCollect + collectIntervalMs() - Date.now();
+  const full = state.cards.length + 1 + state.upgrades.extra > capacity();
+  const collectButton = document.getElementById("collect-button");
+
+  document.getElementById("countdown").textContent = remaining <= 0 ? "Готово!" : formatTime(remaining);
+  collectButton.disabled = remaining > 0 || full;
+  collectButton.textContent = full ? "Инвентарь заполнен" : remaining > 0 ? "Ещё рано" : "Собрать карты";
+
+  renderInventory();
+  renderLocalMarket();
+  renderGlobalMarket();
+  renderPacks();
+  renderUpgrades();
+  renderProfile();
+  renderLeaderboard();
+  save();
+}
+
+function weightedRank(drops) {
+  const roll = Math.random() * 100;
+  let sum = 0;
+  for (const [rank, chance] of drops) {
+    sum += chance;
+    if (roll < sum) return rank;
+  }
+  return drops[drops.length - 1][0];
+}
+
+function collectCards() {
+  const remaining = state.lastCollect + collectIntervalMs() - Date.now();
+  const amount = 1 + state.upgrades.extra;
+
+  if (remaining > 0) return showMessage("Сбор ещё не готов.", "error");
+  if (state.cards.length + amount > capacity()) return showMessage("Не хватает места в инвентаре.", "error");
+
+  // Вероятности обычного бесплатного сбора — настройки демо.
+  const drops = [
+    ["Обычная", 70], ["Необычная", 20], ["Редкая", 7],
+    ["Эпическая", 2], ["Легендарная", 0.8], ["Мифическая", 0.19], ["Секретная", 0.01]
+  ];
+
+  for (let i = 0; i < amount; i++) {
+    state.cards.push(createCard(weightedRank(drops)));
+  }
+
+  state.lastCollect = Date.now();
+  state.lastIncome = Date.now();
+  showMessage(`Получено карт: ${amount}!`);
+  render();
+}
+
+function sellCard(id) {
+  const index = state.cards.findIndex(card => card.id === id);
+  if (index < 0) return;
+  const card = state.cards[index];
+  const price = SELL_PRICES[card.rank];
+  if (!price) return showMessage("Для этой карты не настроена цена локальной продажи.", "error");  if (!confirm(`Продать карту «${card.rank}» за ${price} монет?`)) return;
+
+  state.cards.splice(index, 1);
+  state.coins += price;
+  state.lastIncome = Date.now();
+  showMessage(`Карта продана. Получено ${price} монет.`);
+  render();
+}
+
+function buyPack(packId) {
+  const pack = PACKS.find(item => item.id === packId);
+  if (!pack) return;
+  if (state.coins < pack.price) return showMessage("Недостаточно монет.", "error");
+  if (state.cards.length >= capacity()) return showMessage("Инвентарь заполнен.", "error");
+  if (!confirm(`Купить «${pack.name}» за ${pack.price} монет?`)) return;
+
+  state.coins -= pack.price;
+  state.cards.push(createCard(weightedRank(pack.drops)));
+  showMessage(`Набор открыт! Получена карта.`);
+  render();
+}
+
+function buyUpgrade(type) {
+  const config = {
+    time: { max: 50 },
+    extra: { max: 50 },
+    capacity: { max: 10 }
+  }[type];
+
+  if (!config || state.upgrades[type] >= config.max) return;
+  const price = nextUpgradeCost(type);
+  if (state.coins < price) return showMessage("Недостаточно монет.", "error");
+
+  if (type === "capacity" && capacity() + 90 > 1000) {
+    return showMessage("Достигнута максимальная вместимость.", "error");
+  }
+
+  if (!confirm(`Купить улучшение за ${number(price)} монет?`)) return;
+  state.coins -= price;
+  state.upgrades[type]++;
+  showMessage("Улучшение куплено!");
+  render();
+}
+
+function createListing() {
+  const cardId = document.getElementById("listing-card").value;
+  const price = Number(document.getElementById("listing-price").value);
+
+  if (!cardId) return showMessage("Выбери карту.", "error");
+  if (!Number.isInteger(price) || price < 1 || price > 9999999999) {
+    return showMessage("Цена должна быть от 1 до 9 999 999 999 монет.", "error");
+  }
+
+  const index = state.cards.findIndex(card => card.id === cardId);
+  if (index < 0) return showMessage("Карта не найдена.", "error");
+
+  const card = state.cards.splice(index, 1)[0];
+  state.listings.push({
+    id: makeId(),
+    card,
+    price,
+    seller: state.player.id
+  });
+  document.getElementById("listing-price").value = "";
+  showMessage("Объявление создано.");
+  render();
+}
+
+function buyListing(listingId) {
+  const index = state.listings.findIndex(item => item.id === listingId);
+  if (index < 0) return;
+  const listing = state.listings[index];
+
+  if (listing.seller === state.player.id) return showMessage("Нельзя купить своё объявление.", "error");
+  if (state.coins < listing.price) return showMessage("Недостаточно монет.", "error");
+  if (state.cards.length >= capacity()) return showMessage("В инвентаре нет места.", "error");
+
+  if (!confirm(`Купить карту за ${number(listing.price)} монет?`)) return;
+  state.coins -= listing.price;
+  state.cards.push(listing.card);
+  state.listings.splice(index, 1);
+  showMessage("Покупка выполнена в локальном демо.");
+  render();
+}
+
+function cancelListing(listingId) {
+  const index = state.listings.findIndex(item =>
+    item.id === listingId && item.seller === state.player.id
+  );
+  if (index < 0) return;
+  if (state.cards.length >= capacity()) return showMessage("Нет места, чтобы вернуть карту.", "error");
+
+  state.cards.push(state.listings[index].card);
+  state.listings.splice(index, 1);
+  showMessage("Объявление снято, карта возвращена.");
+  render();
+}
+
+function updateFortuneChance() {
+  const id = document.getElementById("fortune-card").value;
+  const card = state.cards.find(item => item.id === id);
+  const chance = card ? FORTUNE_CHANCES[card.rank] : null;
+  document.getElementById("fortune-chance").textContent =
+    chance ? `Шанс улучшения: ${chance}% · цена попытки ${FORTUNE_COST} монет` : "Выбери карту для улучшения";
+}
+
+function spinFortune() {
+  if (spinning) return;
+
+  const id = document.getElementById("fortune-card").value;
+  const card = state.cards.find(item => item.id === id);
+  if (!card) return showMessage("Нет подходящей карты.", "error");
+
+  const rankIndex = RANKS.findIndex(rank => rank.name === card.rank);
+  if (rankIndex < 0 || rankIndex >= 6) return showMessage("Эту карту нельзя улучшить колесом.", "error");  if (state.coins < FORTUNE_COST) return showMessage("Недостаточно монет.", "error");
+
+  const chance = FORTUNE_CHANCES[card.rank];
+  const wheel = document.getElementById("wheel");
+  const button = document.getElementById("spin-button");
+  const success = Math.random() * 100 < chance;
+  const resultRank = success ? RANKS[rankIndex + 1].name : null;
+
+  state.coins -= FORTUNE_COST;
+  spinning = true;
+  button.disabled = true;
+
+  const extraRotation = 1440 + Math.floor(Math.random() * 720);
+  wheel.style.transform = `rotate(${extraRotation}deg)`;
+
+  setTimeout(() => {
+    if (success) {
+      card.rank = resultRank;
+      card.power = rollPower(resultRank);
+      showMessage(`Успех! Карта улучшена до ранга «${resultRank}».`);
+    } else {
+      showMessage("Неудача. Карта сохранилась, попытка оплачена.", "error");
     }
 
-    function clearMessage() {
-      const message = document.getElementById("message");
-      message.textContent = "";
-      message.hidden = true;
-    }
+    wheel.style.transition = "none";
+    wheel.style.transform = "rotate(0deg)";
+    void wheel.offsetWidth;
+    wheel.style.transition = "transform 3.6s cubic-bezier(.13,.73,.12,1)";
+    spinning = false;
+    button.disabled = false;
+    render();
+  }, 3700);
+}
 
-    async function apiRequest(path, options) {
-      const requestOptions = options || {};
-      const headers = Object.assign(
-        { "Content-Type": "application/json" },
-        requestOptions.headers || {}
-      );
+function mergeCards(rankName, resultName) {
+  const matches = state.cards.filter(card => card.rank === rankName);
+  if (matches.length < 4) return showMessage(`Нужно 4 карты ранга «${rankName}».`, "error");
+  if (!confirm(`Объединить 4 карты «${rankName}» в одну «${resultName}»?`)) return;
 
-      const response = await fetch(API_BASE + path, {
-        method: requestOptions.method || "GET",
-        credentials: "include",
-        headers: headers,
-        body: requestOptions.body
-      });
+  const ids = new Set(matches.slice(0, 4).map(card => card.id));
+  state.cards = state.cards.filter(card => !ids.has(card.id));
+  state.cards.push(createCard(resultName));
+  showMessage(`Создана карта «${resultName}»!`);
+  render();
+}
 
-      const body = await response.json().catch(function () {
-        return {};
-      });
+function handleCardAction(action, id) {
+  if (action === "sell") sellCard(id);
+  if (action === "select-fortune") {
+    setPage("fortune");
+    document.getElementById("fortune-card").value = id;
+    updateFortuneChance();
+  }
+  if (action === "buy-pack") buyPack(id);
+  if (action === "upgrade") buyUpgrade(id);
+  if (action === "cancel-listing") cancelListing(id);
+  if (action === "buy-listing") buyListing(id);
+}
 
-      if (!response.ok) {
-        throw new Error(body.message || "Ошибка запроса: " + response.status);
-      }
+document.getElementById("main-nav").addEventListener("click", event => {
+  const button = event.target.closest("[data-page]");
+  if (button) setPage(button.dataset.page);
+});
 
-      return body;
-    }
+document.getElementById("store-nav").addEventListener("click", event => {
+  const button = event.target.closest("[data-store]");
+  if (button) setStoreTab(button.dataset.store);
+});
 
-    async function authenticate() {
-      if (!tg || !tg.initData) {
-        throw new Error("Открой игру из Telegram, чтобы войти в аккаунт.");
-      }
+document.getElementById("leader-nav").addEventListener("click", event => {
+  const button = event.target.closest("[data-rank]");
+  if (!button) return;
+  activeLeader = button.dataset.rank;
+  document.querySelectorAll("#leader-nav button").forEach(item =>
+    item.classList.toggle("active", item === button)
+  );
+  renderLeaderboard();
+});
 
-      await apiRequest("/auth/telegram", {
-        method: "POST",
-        body: JSON.stringify({ initData: tg.initData })
-      });
-    }
+document.addEventListener("click", event => {
+  const button = event.target.closest("[data-action]");
+  if (button) handleCardAction(button.dataset.action, button.dataset.id);
+});
 
-    function getCountdown(target) {
-      if (!target) return "—";
+document.getElementById("collect-button").addEventListener("click", collectCards);
+document.getElementById("list-card").addEventListener("click", createListing);
+document.getElementById("spin-button").addEventListener("click", spinFortune);
+document.getElementById("fortune-card").addEventListener("change", updateFortuneChance);
+document.getElementById("merge-secret").addEventListener("click", () => mergeCards("Секретная", "Золотая"));
+document.getElementById("merge-gold").addEventListener("click", () => mergeCards("Золотая", "Радужная"));
 
-      const remaining = Math.max(0, new Date(target).getTime() - Date.now());
-      const totalSeconds = Math.floor(remaining / 1000);
-      const hours = Math.floor(totalSeconds / 3600);
-      const minutes = Math.floor((totalSeconds % 3600) / 60);
-      const seconds = totalSeconds % 60;
+function makeSnow() {
+  const snow = document.getElementById("snow");
+  for (let i = 0; i < 42; i++) {
+    const flake = document.createElement("span");
+    flake.className = "flake";
+    flake.textContent = Math.random() > 0.7 ? "✦" : "❄";
+    flake.style.left = Math.random() * 100 + "%";
+    flake.style.fontSize = (8 + Math.random() * 13) + "px";
+    flake.style.animationDuration = (7 + Math.random() * 14) + "s";
+    flake.style.animationDelay = (-Math.random() * 18) + "s";
+    snow.appendChild(flake);
+  }
+}
 
-      return [hours, minutes, seconds]
-        .map(function (part) {
-          return String(part).padStart(2, "0");
-        })
-        .join(":");
-    }
+function initializeTelegram() {
+  const tg = window.Telegram?.WebApp;
+  if (!tg) return;  tg.ready();
+  tg.expand();
 
-    function renderCards(cards) {
-      const grid = document.getElementById("card-grid");
-      const empty = document.getElementById("empty-inventory");
+  const user = tg.initDataUnsafe?.user;
+  if (!user) return;
 
-      if (!Array.isArray(cards) || cards.length === 0) {
-        grid.innerHTML = "";
-        empty.hidden = false;
-        return;
-      }
+  // Демо использует профиль Telegram только для отображения.
+  // Для реальной авторизации сервер обязан проверить initData.
+  state.player.id = String(user.id);
+  state.player.name = [user.first_name, user.last_name].filter(Boolean).join(" ") || "Игрок";
+  state.player.photo = user.photo_url || "";
+  save();
+}
 
-      empty.hidden = true;
-      grid.innerHTML = cards.map(function (card) {
-        return `
-          <article class="game-card">
-            <span class="card-rank">${escapeHtml(card.rank)}</span>
-            <strong class="card-power">⚡ ${escapeHtml(card.power)}</strong>
-            <span class="card-income">
-              🪙 ${escapeHtml(formatCoins(card.incomePerHour || "0"))} / час
-            </span>
-            <span class="card-id">ID: ${escapeHtml(card.id)}</span>
-          </article>
-        `;
-      }).join("");
-    }
-
-    function renderUpgrades(upgrades) {
-      const container = document.getElementById("upgrades");
-
-      const definitions = [
-        {
-          type: "collectionTime",
-          title: "Время сбора",
-          levelKey: "collectionTimeLevel",
-          maxLevel: 50,
-          description: "Уменьшает интервал сбора на 1 минуту за уровень."
-        },
-        {
-          type: "cardsPerCollection",
-          title: "Карты за сбор",
-          levelKey: "cardsPerCollectionLevel",
-          maxLevel: 50,
-          description: "Добавляет 1 карточку за уровень."
-        },
-        {
-          type: "inventoryCapacity",
-          title: "Вместимость инвентаря",
-          levelKey: "inventoryCapacityLevel",
-          maxLevel: 10,
-          description: "Добавляет 90 мест за уровень."
-        }
-      ];
-
-      container.innerHTML = definitions.map(function (item) {          const level = Number(upgrades && upgrades[item.levelKey] || 0);
-        const maxed = level >= item.maxLevel;
-
-        return `
-          <div class="upgrade-row">
-            <div class="upgrade-info">
-              <strong>${escapeHtml(item.title)}</strong>
-              <span class="hint">${escapeHtml(item.description)}</span>
-              <span class="upgrade-level">
-                Уровень: ${level}/${item.maxLevel}
-              </span>
-            </div>
-            <button
-              data-upgrade="${escapeHtml(item.type)}"
-              ${maxed ? "disabled" : ""}
-            >
-              ${maxed ? "Максимум" : "Купить"}
-            </button>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function render() {
-      if (!gameState) return;
-
-      const player = gameState.player || {};
-      const inventory = gameState.inventory || {};
-
-      document.getElementById("player-name").textContent =
-        player.name || "Игрок";
-
-      document.getElementById("player-coins").textContent =
-        "🪙 " + formatCoins(player.coins || "0");
-
-      document.getElementById("cards-per-collection").textContent =
-        String(gameState.cardsPerCollection || 1) + " карточ.";
-
-      document.getElementById("inventory-count").textContent =
-        String(inventory.count || 0) + " / " + String(inventory.capacity || 0);
-
-      document.getElementById("inventory-heading-count").textContent =
-        (inventory.count || 0) + "/" + (inventory.capacity || 0);
-
-      document.getElementById("income-per-hour").textContent =
-        "🪙 " + formatCoins(gameState.incomePerHour || "0");
-
-      document.getElementById("accumulated-income").textContent =
-        "🪙 " + formatCoins(gameState.accumulatedIncome || "0");
-
-      document.getElementById("inventory-warning").hidden =
-        Number(inventory.count || 0) < Number(inventory.capacity || 0);
-
-      renderCards(inventory.cards || []);
-      renderUpgrades(gameState.upgrades || {});
-      updateCountdown();
-    }
-
-    function updateCountdown() {
-      if (!gameState) return;
-
-      const countdown = getCountdown(gameState.nextCollectionAt);
-      const ready = countdown === "00:00:00";
-      const inventory = gameState.inventory || {};
-      const full = Number(inventory.count || 0) >= Number(inventory.capacity || 0);
-      const button = document.getElementById("collect-button");
-
-      document.getElementById("countdown").textContent = countdown;
-      button.disabled = busy || !ready || full;
-      button.textContent = busy
-        ? "Подождите…"
-        : full
-          ? "Инвентарь заполнен"
-          : ready
-            ? "Собрать"
-            : "Ещё рано";
-    }
-
-    async function refreshState() {
-      gameState = await apiRequest("/me");
-      render();
-    }
-
-    async function runAction(action) {
-      if (busy) return;
-
-      busy = true;
-      clearMessage();
-      updateCountdown();
-
-      try {
-        await action();
-        await refreshState();
-      } catch (error) {
-        showMessage(
-          error instanceof Error ? error.message : "Произошла ошибка",
-          "error"
-        );
-      } finally {
-        busy = false;
-        updateCountdown();
-      }
-    }
-
-    async function collectCards() {
-      await runAction(async function () {
-        await apiRequest("/collect", { method: "POST" });
-      });
-    }
-
-    async function buyUpgrade(type) {
-      await runAction(async function () {
-        await apiRequest("/upgrades/buy", {
-          method: "POST",
-          body: JSON.stringify({ type: type })
-        });
-      });
-    }
-
-    function showSection(name) {
-      document.querySelectorAll("[id^='section-']").forEach(function (section) {
-        section.hidden = section.id !== "section-" + name;
-      });
-
-      document.querySelectorAll(".tab").forEach(function (tab) {
-        tab.classList.toggle("active", tab.dataset.section === name);
-      });
-    }
-
-    document.querySelector(".tabs").addEventListener("click", function (event) {
-      const button = event.target.closest("[data-section]");       if (button) showSection(button.dataset.section);
-    });
-
-    document.getElementById("collect-button").addEventListener("click", function () {
-      void collectCards();
-    });
-
-    document.getElementById("upgrades").addEventListener("click", function (event) {
-      const button = event.target.closest("[data-upgrade]");
-      if (button && !button.disabled) {
-        void buyUpgrade(button.dataset.upgrade);
-      }
-    });
-
-    document.addEventListener("click", function (event) {
-      const button = event.target.closest("[data-placeholder]");
-      if (button) {
-        showMessage(button.dataset.placeholder, "info");
-      }
-    });
-
-    async function startApp() {
-      if (tg) {
-        tg.ready();
-        tg.expand();
-      }
-
-      try {
-        await authenticate();
-        await refreshState();
-
-        document.getElementById("loading").hidden = true;
-        document.getElementById("section-home").hidden = false;
-      } catch (error) {
-        document.getElementById("loading").hidden = true;
-        showMessage(
-          error instanceof Error ? error.message : "Не удалось загрузить игру",
-          "error"
-        );
-      }
-    }
-
-    window.setInterval(updateCountdown, 1000);
-    void startApp();
-  </script>
+initializeTelegram();
+makeSnow();
+render();
+setInterval(render, 1000);
+</script>
 </body>
 </html>
